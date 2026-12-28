@@ -4,7 +4,7 @@
 
 **Подсветка, звук и уведомления SONOFF TX Ultimate в Home Assistant**
 
-[![Установить через HACS](https://img.shields.io/badge/HACS-Установить_карточку-03A9F4?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BrainDeLook&repository=tx-ultimate-card&category=plugin)
+[![Открыть TX Ultimate Card в Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=BrainDeLook&repository=tx-ultimate-card&category=plugin)
 
 [Выпуски](https://github.com/BrainDeLook/tx-ultimate-card/releases) · [Прошивка и установщик](https://github.com/BrainDeLook/tx-ultimate-esphome) · [Руководство](https://github.com/BrainDeLook/tx-ultimate-esphome/blob/main/docs/CARD.md)
 
@@ -18,45 +18,42 @@
 <img width="32%" src="docs/notices.png" alt="Уведомления">
 </p>
 
-## Установка через HACS
+## Установка через Marketplace
 
-[![Установить через HACS](https://img.shields.io/badge/HACS-Установить_карточку-03A9F4?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BrainDeLook&repository=tx-ultimate-card&category=plugin)
+В [Home Assistant 2026.11 и новее](https://www.home-assistant.io/blog/2026/11/04/release-202611/) Marketplace уже встроен. Для установки нужны права администратора. Сначала добавь панель с [совместимой прошивкой](https://github.com/BrainDeLook/tx-ultimate-esphome) через интеграцию ESPHome. Штатная прошивка eWeLink не поддерживается.
 
-Нужны установленный HACS и панель с [совместимой прошивкой](https://github.com/BrainDeLook/tx-ultimate-esphome), добавленная в HA через ESPHome. Для штатной прошивки eWeLink карточка не подходит.
+1. Нажми кнопку выше или открой **Настройки → Marketplace → Добавить по ссылке** и вставь адрес репозитория карточки.
 
-1. Нажми кнопку выше, выбери свой Home Assistant и подтверди добавление **TX Ultimate Card**. Если ссылка не открылась, используй способ ниже.
-2. Нажми **Скачать** и выбери последний стабильный выпуск карточки. Обнови страницу браузера.
+   ```text
+   https://github.com/BrainDeLook/tx-ultimate-card
+   ```
+
+2. Если потребуется тип, выбери **Панель управления / Dashboard**. Установи **TX Ultimate Card** и обнови страницу. Это пользовательский репозиторий, для первого добавления нужна ссылка.
 3. Открой панель управления → **Редактировать → Добавить карточку → Вручную** и вставь
 
 ```yaml
 type: custom:tx-ultimate-card
 ```
 
-<details>
-<summary>Добавить репозиторий вручную в HACS</summary>
-
-Открой **HACS → ⋮ → Пользовательские репозитории**. Вставь адрес
-
-```text
-https://github.com/BrainDeLook/tx-ultimate-card
-```
-
-Выбери тип **Панель управления / Dashboard** (в прежних версиях — Lovelace или Plugin). Добавь репозиторий, найди **TX Ultimate Card** в HACS и нажми **Скачать**. В основном каталоге HACS проект пока не зарегистрирован.
-
-</details>
-
 ## Обновление и переход с ручной установки
 
-**Если модуль уже был установлен вручную**, сохрани JSON через «Ещё → Резервная копия». Запиши старый адрес ресурса для отката. После скачивания через HACS убери из ресурсов старую ссылку `/local/...tx-ultimate...js` и оставь один модуль HACS. Саму карточку с панели управления удалять не нужно. Перезагрузи страницу целиком.
+**Если модуль уже был установлен вручную**, сохрани JSON через «Ещё → Резервная копия» и запиши адрес старого ресурса. После установки через Marketplace открой «Настройки → Панели управления → ⋮ → Ресурсы». Удали только старую ссылку `/local/...tx-ultimate...js`. Оставь один ресурс из Marketplace. Удалять карточку с панели управления не нужно.
 
-В режиме управления ресурсами через интерфейс HACS обычно подключает модуль сам. Если ресурса нет или используется YAML, добавь этот адрес как JavaScript-модуль один раз.
+Marketplace подключает модуль автоматически. Если ресурсы управляются через YAML, добавь модуль один раз в список `lovelace.resources`.
 
 ```yaml
-url: /hacsfiles/tx-ultimate-card/tx-ultimate-card.js
-type: module
+- url: /hacsfiles/tx-ultimate-card/tx-ultimate-card.js
+  type: module
 ```
 
-Для последующих обновлений открой доступное обновление **TX Ultimate Card** в HA или HACS и подтверди установку. Перезагрузи страницу. Версия видна в «Ещё → Состояние выключателя». Прошивка ESP32 обновляется отдельно. HACS не управляет реле и не перепрошивает панель.
+При выходе новой версии открой **Настройки → Обновления → TX Ultimate Card**, подтверди обновление и перезагрузи страницу целиком. Версия видна в «Ещё → Состояние выключателя». Обновление карточки не меняет прошивку или настройки ESP32.
+
+<details>
+<summary>Home Assistant до 2026.11 с установленным HACS</summary>
+
+[Открой карточку в HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=BrainDeLook&repository=tx-ultimate-card&category=plugin) или добавь тот же адрес в «HACS → ⋮ → Пользовательские репозитории» с типом Dashboard. Нажми «Скачать». Если карточка уже установлена через HACS, при переходе на Marketplace повторно добавлять её не нужно.
+
+</details>
 
 <details>
 <summary>Перенос библиотек из ранней персональной сборки V17</summary>
@@ -81,4 +78,8 @@ legacy_panel: "ab1234"
 
 ## Для разработчиков
 
-Исходный модуль находится в `dist/tx-ultimate-card.js`. Сборщик не нужен. Для проверки запусти `node --check dist/tx-ultimate-card.js` и `node --test tests/*.test.mjs`. При выпуске измени cardVersion, проверь HACS и создай тег вида `v17.1.0`. GitHub Actions прикрепит к выпуску только JS-модуль.
+Исходный модуль находится в `dist/tx-ultimate-card.js`. Сборщик не нужен. Для проверки запусти `node --check dist/tx-ultimate-card.js` и `node --test tests/*.test.mjs`. При выпуске измени cardVersion, проверь формат Marketplace и создай тег вида `v17.1.0`. GitHub Actions прикрепит к выпуску только JS-модуль.
+
+## Лицензия
+
+Код карточки распространяется по [GNU GPL версии 3](LICENSE) (GPL-3.0-only).
