@@ -109,3 +109,34 @@ test("double and hold use separate conditions, configurable timing and reversibl
  assert.equal(rules.length,2);
  assert.ok(!calls.includes("relay"));
 });
+test("each gesture has a separate vibration setting and only explicit preview runs the motor",async()=>{
+ const nodes={},calls=[],selected={};
+ const $=k=>nodes[k]??={value:k.startsWith("kind")?"event":"",replaceChildren(...args){this.options=args}};
+ const entities={left:"switch.l",right:"switch.r",swipeEvent:"event.wall",tapEvent:"event.tap",extraEvent:"event.extra",tap:"switch.t",double_tap:"switch.d",hold:"switch.h"};
+ const h={states:{},services:{esphome:{tx_haptic:{}}},callService:async(...a)=>calls.push(a)};
+ const presets={tap:2,double_tap:3,hold:4,left:6,right:5};
+ for(const dir of Object.keys(presets)){
+  const key="haptic_"+dir;
+  entities[key]="select."+key;
+  selected[key]="p0";
+  h.states[entities[key]]={entity_id:entities[key],attributes:{options:Array.from({length:10},(_,i)=>"p"+i)}};
+ }
+ const card={$,id:k=>entities[k],h,cfg:{unit:{mac:"001122334455",entities,base:"tx_"}},state:k=>selected[k]||"off",run:fn=>fn(),
+ send:async(k,op,x)=>{assert.equal(op,"select_option");selected[k]=x.option},wait:async cb=>assert.ok(cb())};
+ setupSwipes(card);card.drawSwipes(true);
+ for(const [d,idx] of Object.entries(presets)){
+  $("buzzOn"+d).checked=true;
+  await $("buzzOn"+d).onchange();
+  assert.equal(selected["haptic_"+d],"p"+idx);
+ }
+ assert.equal(calls.length,0);
+ card.drawSwipes();
+ await $("feelhold").onclick();
+ assert.equal(calls.length,1);
+ assert.equal(calls[0][1],"tx_haptic");
+ assert.equal(calls[0][2].pattern,4);
+ $("buzzOnhold").checked=false;
+ await $("buzzOnhold").onchange();
+ assert.equal(selected.haptic_hold,"p0");
+ assert.equal(selected.haptic_right,"p5");
+});

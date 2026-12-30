@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 BrainDeLook
 (()=>{
-const cardVersion="17.3.0";
+const cardVersion="17.3.1";
 const tag="tx-ultimate-card";
 if(customElements.get(tag))return;
 const abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const sides=[[20,21,22,23,24,25,26],[27,0,1,2,3,4,5],[12,11,10,9,8,7,6],[19,18,17,16,15,14,13]];
 const names=["Верх","Справа","Низ","Слева"], all=Array.from({length:28},(_,i)=>i);
-const ids={double_tap:"switch.double_tap",hold:"switch.hold",extraEvent:"event.extra_gestures",doubleWindow:"number.double_window",holdDuration:"number.hold_duration",tap:"switch.detached_touch",tapEvent:"event.tap_panel",left:"switch.swipe_left",right:"switch.swipe_right",swipeEvent:"event.swipe_panel",daily:"sensor.tx_daily",health:"sensor.tx_health",audioReply:"sensor.tx_audio_reply",editBank:"select.profil_dlia_nastroiki_zon",editZone:"select.zona_podsvetki",tone0:"select.tx_tone_off",tone1:"select.tx_tone_on",dirC:"sensor.tx_studio_c",dirD:"sensor.tx_studio_d",speech:"media_player.tx_speech",heap:"sensor.tx_heap",transition0:"select.tx_transition_off",hold0:"number.tx_hold_off",fade0:"number.tx_fade_off",intensity0:"number.tx_intensity_off",test_transition0:"button.tx_test_transition_off",transition1:"select.tx_transition_on",hold1:"number.tx_hold_on",fade1:"number.tx_fade_on",intensity1:"number.tx_intensity_on",test_transition1:"button.tx_test_transition_on",dirA:"sensor.tx_studio_a",dirB:"sensor.tx_studio_b",reply:"sensor.tx_studio_reply",speed0:"number.tx_speed_off",speed1:"number.tx_speed_on",clips:"sensor.tx_clip_info",preview0:"button.tx_preview_off",preview1:"button.tx_preview_on",relay:"light.svet",off:"light.podsvetka_pri_vykliuchennom_svete",on:"light.podsvetka_pri_vkliuchennom_svete",map0:"sensor.tx_map_off",map1:"sensor.tx_map_on",stats:"sensor.tx_touch_stats",fx0:"select.effekt_pri_vykliuchennom_svete",fx1:"select.effekt_pri_vkliuchennom_svete",audio:"switch.zvuk_kasaniia",remote:"switch.zvuk_pri_upravlenii_iz_ha",motor:"switch.vibratsiia_pri_kasanii",volume:"number.gromkost_signala",duration:"number.dlitelnost_vibratsii",beep:"button.proverit_zvuk",buzz:"button.proverit_vibratsiiu"};
+const ids={haptic_tap:"select.haptic_tap",haptic_double_tap:"select.haptic_double_tap",haptic_hold:"select.haptic_hold",haptic_left:"select.haptic_left",haptic_right:"select.haptic_right",double_tap:"switch.double_tap",hold:"switch.hold",extraEvent:"event.extra_gestures",doubleWindow:"number.double_window",holdDuration:"number.hold_duration",tap:"switch.detached_touch",tapEvent:"event.tap_panel",left:"switch.swipe_left",right:"switch.swipe_right",swipeEvent:"event.swipe_panel",daily:"sensor.tx_daily",health:"sensor.tx_health",audioReply:"sensor.tx_audio_reply",editBank:"select.profil_dlia_nastroiki_zon",editZone:"select.zona_podsvetki",tone0:"select.tx_tone_off",tone1:"select.tx_tone_on",dirC:"sensor.tx_studio_c",dirD:"sensor.tx_studio_d",speech:"media_player.tx_speech",heap:"sensor.tx_heap",transition0:"select.tx_transition_off",hold0:"number.tx_hold_off",fade0:"number.tx_fade_off",intensity0:"number.tx_intensity_off",test_transition0:"button.tx_test_transition_off",transition1:"select.tx_transition_on",hold1:"number.tx_hold_on",fade1:"number.tx_fade_on",intensity1:"number.tx_intensity_on",test_transition1:"button.tx_test_transition_on",dirA:"sensor.tx_studio_a",dirB:"sensor.tx_studio_b",reply:"sensor.tx_studio_reply",speed0:"number.tx_speed_off",speed1:"number.tx_speed_on",clips:"sensor.tx_clip_info",preview0:"button.tx_preview_off",preview1:"button.tx_preview_on",relay:"light.svet",off:"light.podsvetka_pri_vykliuchennom_svete",on:"light.podsvetka_pri_vkliuchennom_svete",map0:"sensor.tx_map_off",map1:"sensor.tx_map_on",stats:"sensor.tx_touch_stats",fx0:"select.effekt_pri_vykliuchennom_svete",fx1:"select.effekt_pri_vkliuchennom_svete",audio:"switch.zvuk_kasaniia",remote:"switch.zvuk_pri_upravlenii_iz_ha",motor:"switch.vibratsiia_pri_kasanii",volume:"number.gromkost_signala",duration:"number.dlitelnost_vibratsii",beep:"button.proverit_zvuk",buzz:"button.proverit_vibratsiiu"};
 const hex=rgb=>"#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("");
 const unpack=s=>{let n=[...s].reduce((v,c)=>v*64+abc.indexOf(c),0);return n?{rgb:[n>>16&255,n>>8&255,n&255],v:n>>>24,on:n>=3*2**32}:null};
 const pack=p=>{let n=p?(((2+Number(p.on))*256+p.v)*256+p.rgb[0])*65536+p.rgb[1]*256+p.rgb[2]:0;return [30,24,18,12,6,0].map(k=>abc[Math.floor(n/2**k)%64]).join("")};
@@ -97,6 +97,8 @@ summary{cursor:pointer;font-weight:600}
 const directions=["left","right"];
 const gestures=["tap","double_tap","hold",...directions];
 const directionName={tap:"Обычное касание",double_tap:"Двойное касание",hold:"Удержание",left:"Свайп влево",right:"Свайп вправо"};
+const hapticDefaults={tap:2,double_tap:3,hold:4,left:6,right:5};
+const pulseHints=["","Длительность из раздела «Звук»","Короткий удар","Два коротких удара","Один длинный удар","Короткий, затем длинный","Длинный, затем короткий","Три коротких удара","Длинный удар и два коротких с паузой","Три импульса от короткого к длинному","Как у обычного реле"];
 const gestureIcons={tap:"gesture-tap",double_tap:"gesture-double-tap",hold:"gesture-tap-hold",left:"gesture-swipe-left",right:"gesture-swipe-right"};
 const timing={double_tap:["doubleWindow","Пауза между касаниями",200,500],hold:["holdDuration","Длительность удержания",400,2000]};
 const gestureFields=()=>`<section id="gestures" hidden>
@@ -127,6 +129,16 @@ ${gestures.map(dir=>`<details class="box gestureRow" name="touch-menu" id="gestu
  ${toggle(dir,dir==="tap"?"Касание без реле":"Отправлять в HA")}
  <p class="hint" id="explain${dir}"></p>
  ${timing[dir]?`<div id="timing${dir}">${slider(...timing[dir],50)}</div>`:""}
+ <div id="buzzBox${dir}" hidden>
+  <div class="bar"></div>
+  ${toggle("buzzOn"+dir,"Вибрация жеста")}
+  <div id="buzzSetup${dir}">
+   <label>Рисунок вибрации<select id="pulse${dir}"></select></label>
+   <button class="outline wide" id="feel${dir}">Попробовать вибрацию</button>
+  </div>
+  <p class="hint" id="pulseHint${dir}"></p>
+  <div class="bar"></div>
+ </div>
  <div id="form${dir}">
  <label>Действие<select class="wide" id="kind${dir}">
  <option value="event">Только событие HA</option>
@@ -180,6 +192,20 @@ function setupSwipes(card){
   $("hint"+dir).textContent=event?"Событие "+eventId(dir)+" · "+dir:custom?"В HA останется добавить действие и сохранить изменения.":!options.length?"Нет подходящих устройств или сценариев.":dim?"Один жест меняет яркость на выбранный шаг.":"Сохранение не запускает действие."
  }
  for(const dir of gestures){
+  const key="haptic_"+dir,pulse=$("pulse"+dir);
+  const options=()=>card.h.states[card.id(key)]?.attributes.options||[];
+  const savePulse=index=>card.run(async()=>{
+   const option=options()[index];
+   if(!option)throw Error("Рисунок недоступен");
+   await card.send(key,"select_option",{option});
+   await card.wait(()=>card.state(key)===option)
+  });
+  $("buzzOn"+dir).onchange=()=>savePulse($("buzzOn"+dir).checked?hapticDefaults[dir]:0);
+  pulse.onchange=()=>savePulse(Number(pulse.value));
+  $("feel"+dir).onclick=()=>card.run(async()=>{
+   const pattern=Number(pulse.value);
+   if(pattern>0&&pattern<10)await card.h.callService("esphome",unit.base+"haptic",{pattern})
+  });
   $(dir).onchange=()=>{
    const value=$(dir).checked?"on":"off";
    card.run(async()=>{await card.send(dir,"turn_"+value);await card.wait(()=>card.state(dir)===value)})
@@ -237,6 +263,19 @@ function setupSwipes(card){
    if(!available)continue;
    const enabled=active.includes(dir);
    $(dir).checked=enabled;
+   const pulseKey="haptic_"+dir,options=card.h.states[card.id(pulseKey)]?.attributes.options||[];
+   const selected=options.indexOf(card.state(pulseKey));
+   $("buzzBox"+dir).hidden=selected<0;
+   if(selected>=0){
+    const pulse=$("pulse"+dir);
+    if(!pulse.options?.length)pulse.replaceChildren(...options.slice(1).map((text,i)=>new Option(text,String(i+1))));
+    pulse.value=String(selected);
+    $("buzzOn"+dir).checked=selected!==0;
+    $("buzzSetup"+dir).hidden=selected===0;
+    $("feel"+dir).hidden=selected===10||!card.h.services?.esphome?.[unit.base+"haptic"];
+    const hint=selected?pulseHints[selected]:"Выключена";
+    $("pulseHint"+dir).textContent=hint+(enabled?".":dir==="tap"?". Для реле действует раздел «Звук».":". Сработает при включённом жесте.")
+   }
    const extra=dir==="double_tap"||dir==="hold";
    const fallback=dir==="tap"?"Реле":extra?"Выключено":detached?"Как обычное касание · HA":"Как обычное касание · реле";
    const id=automationId(dir);
@@ -244,6 +283,7 @@ function setupSwipes(card){
    const exists=saved.has(dir)||!!rule;
    const summary=$("summary"+dir);
    summary.textContent=enabled?(rule?.state==="off"?"Автоматизация выключена":exists?"HA · "+(rule?.attributes.friendly_name||"Автоматизация"):"HA · Событие"):fallback;
+   if(enabled&&selected>0&&selected<10)summary.textContent+=" · "+options[selected];
    summary.setAttribute?.("data-enabled",enabled?"yes":"no");
    $("explain"+dir).textContent=dir==="tap"?"При включении реле сохраняет своё положение. Без связи с HA действие не выполнится.":dir==="hold"?"Подержи палец и отпусти. Действие выполняется один раз при отпускании. Если отпустить позже 6 с, жест отменяется.":dir==="double_tap"?"Два быстрых касания дают одно действие. Одиночное касание подождёт указанный интервал.":"Включённый свайп выполняет действие HA. Выключенный работает как обычное касание.";
    if(timing[dir]){
@@ -1463,7 +1503,7 @@ ${gestureFields()}
  }
 }
 const unitTag="tx-ultimate-unit-v17";
-const keysByName={"Двойное касание":"double_tap","Удержание":"hold","Дополнительные жесты":"extraEvent","Интервал двойного касания":"doubleWindow","Порог удержания":"holdDuration","Касание без реле":"tap","Касание панели":"tapEvent","Свайп влево":"left","Свайп вправо":"right","Свайп панели":"swipeEvent","TX Daily": "daily", "TX Health": "health", "TX Audio Reply": "audioReply", "Профиль для настройки зон": "editBank", "Зона подсветки": "editZone", "TX Tone Off": "tone0", "TX Tone On": "tone1", "TX Studio C": "dirC", "TX Studio D": "dirD", "TX Speech": "speech", "TX Heap": "heap", "TX Transition Off": "transition0", "TX Hold Off": "hold0", "TX Fade Off": "fade0", "TX Intensity Off": "intensity0", "TX Test Transition Off": "test_transition0", "TX Transition On": "transition1", "TX Hold On": "hold1", "TX Fade On": "fade1", "TX Intensity On": "intensity1", "TX Test Transition On": "test_transition1", "TX Studio A": "dirA", "TX Studio B": "dirB", "TX Studio Reply": "reply", "TX Speed Off": "speed0", "TX Speed On": "speed1", "TX Clip Info": "clips", "TX Preview Off": "preview0", "TX Preview On": "preview1", "Свет": "relay", "Подсветка при выключенном свете": "off", "Подсветка при включённом свете": "on", "TX Map Off": "map0", "TX Map On": "map1", "TX Touch Stats": "stats", "Эффект при выключенном свете": "fx0", "Эффект при включённом свете": "fx1", "Звук касания": "audio", "Звук при управлении из HA": "remote", "Вибрация при касании": "motor", "Громкость сигнала": "volume", "Длительность вибрации": "duration", "Проверить звук": "beep", "Проверить вибрацию": "buzz"};
+const keysByName={"Вибрация · касание":"haptic_tap","Вибрация · двойное касание":"haptic_double_tap","Вибрация · удержание":"haptic_hold","Вибрация · влево":"haptic_left","Вибрация · вправо":"haptic_right","Двойное касание":"double_tap","Удержание":"hold","Дополнительные жесты":"extraEvent","Интервал двойного касания":"doubleWindow","Порог удержания":"holdDuration","Касание без реле":"tap","Касание панели":"tapEvent","Свайп влево":"left","Свайп вправо":"right","Свайп панели":"swipeEvent","TX Daily": "daily", "TX Health": "health", "TX Audio Reply": "audioReply", "Профиль для настройки зон": "editBank", "Зона подсветки": "editZone", "TX Tone Off": "tone0", "TX Tone On": "tone1", "TX Studio C": "dirC", "TX Studio D": "dirD", "TX Speech": "speech", "TX Heap": "heap", "TX Transition Off": "transition0", "TX Hold Off": "hold0", "TX Fade Off": "fade0", "TX Intensity Off": "intensity0", "TX Test Transition Off": "test_transition0", "TX Transition On": "transition1", "TX Hold On": "hold1", "TX Fade On": "fade1", "TX Intensity On": "intensity1", "TX Test Transition On": "test_transition1", "TX Studio A": "dirA", "TX Studio B": "dirB", "TX Studio Reply": "reply", "TX Speed Off": "speed0", "TX Speed On": "speed1", "TX Clip Info": "clips", "TX Preview Off": "preview0", "TX Preview On": "preview1", "Свет": "relay", "Подсветка при выключенном свете": "off", "Подсветка при включённом свете": "on", "TX Map Off": "map0", "TX Map On": "map1", "TX Touch Stats": "stats", "Эффект при выключенном свете": "fx0", "Эффект при включённом свете": "fx1", "Звук касания": "audio", "Звук при управлении из HA": "remote", "Вибрация при касании": "motor", "Громкость сигнала": "volume", "Длительность вибрации": "duration", "Проверить звук": "beep", "Проверить вибрацию": "buzz"};
 function inventory(entries,devices,services,areas){
  const nodes=new Map();
  for(const e of entries){
@@ -1489,7 +1529,7 @@ function inventory(entries,devices,services,areas){
   const suffix="_"+n.short+"_tx_scene";
   const match=Object.keys(services.esphome||{}).filter(k=>k.endsWith(suffix));
   if(match.length===1)n.base=match[0].slice(0,-5);
-  n.complete=Object.keys(ids).every(k=>[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
+  n.complete=Object.keys(ids).every(k=>k.startsWith("haptic_")||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
   n.actions=n.base&&["scene","clip","paint","daily","notice","read_clip"].every(k=>services.esphome[n.base+k]);
   list.push(n)
  }
