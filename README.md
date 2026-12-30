@@ -2,7 +2,7 @@
 
 # TX Ultimate Card
 
-**Подсветка, звук и уведомления SONOFF TX Ultimate в Home Assistant**
+**Жесты, подсветка, звук и уведомления SONOFF TX Ultimate в Home Assistant**
 
 [![Открыть TX Ultimate Card в Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=BrainDeLook&repository=tx-ultimate-card&category=plugin)
 
@@ -17,6 +17,12 @@
 <img width="32%" src="docs/studio.png" alt="Студия анимаций">
 <img width="32%" src="docs/notices.png" alt="Уведомления">
 </p>
+
+## Жесты в 17.3.0
+
+Для обычного и двойного касания, удержания и свайпов в обе стороны можно выбрать разные действия. Например, касание переключает реле, двойное касание запускает сцену, а свайпы меняют яркость люстры. На прошивке 17.3.0 все назначения опциональны. При первом запуске любое касание сразу переключает реле.
+
+[Как настроить жесты и вернуть управление реле](docs/GESTURES.md)
 
 ## Установка через Marketplace
 
@@ -78,7 +84,7 @@ legacy_panel: "ab1234"
 
 ## Для разработчиков
 
-Исходный модуль находится в `dist/tx-ultimate-card.js`. Сборщик не нужен. Для проверки запусти `node --check dist/tx-ultimate-card.js` и `node --test tests/*.test.mjs`. При выпуске измени cardVersion, проверь формат Marketplace и создай тег вида `v17.1.0`. GitHub Actions прикрепит к выпуску только JS-модуль.
+Исходный модуль находится в `dist/tx-ultimate-card.js`. Сборщик не нужен. Для проверки запусти `node --check dist/tx-ultimate-card.js` и `node --test tests/*.test.mjs`. При выпуске измени cardVersion, проверь формат Marketplace и создай тег вида `v17.3.0`. GitHub Actions прикрепит к выпуску только JS-модуль.
 
 ## Лицензия
 

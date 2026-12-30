@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 BrainDeLook
 (()=>{
-const cardVersion="17.1.0";
+const cardVersion="17.3.0";
 const tag="tx-ultimate-card";
 if(customElements.get(tag))return;
 const abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const sides=[[20,21,22,23,24,25,26],[27,0,1,2,3,4,5],[12,11,10,9,8,7,6],[19,18,17,16,15,14,13]];
 const names=["Верх","Справа","Низ","Слева"], all=Array.from({length:28},(_,i)=>i);
-const ids={daily:"sensor.tx_daily",health:"sensor.tx_health",audioReply:"sensor.tx_audio_reply",editBank:"select.profil_dlia_nastroiki_zon",editZone:"select.zona_podsvetki",tone0:"select.tx_tone_off",tone1:"select.tx_tone_on",dirC:"sensor.tx_studio_c",dirD:"sensor.tx_studio_d",speech:"media_player.tx_speech",heap:"sensor.tx_heap",transition0:"select.tx_transition_off",hold0:"number.tx_hold_off",fade0:"number.tx_fade_off",intensity0:"number.tx_intensity_off",test_transition0:"button.tx_test_transition_off",transition1:"select.tx_transition_on",hold1:"number.tx_hold_on",fade1:"number.tx_fade_on",intensity1:"number.tx_intensity_on",test_transition1:"button.tx_test_transition_on",dirA:"sensor.tx_studio_a",dirB:"sensor.tx_studio_b",reply:"sensor.tx_studio_reply",speed0:"number.tx_speed_off",speed1:"number.tx_speed_on",clips:"sensor.tx_clip_info",preview0:"button.tx_preview_off",preview1:"button.tx_preview_on",relay:"light.svet",off:"light.podsvetka_pri_vykliuchennom_svete",on:"light.podsvetka_pri_vkliuchennom_svete",map0:"sensor.tx_map_off",map1:"sensor.tx_map_on",stats:"sensor.tx_touch_stats",fx0:"select.effekt_pri_vykliuchennom_svete",fx1:"select.effekt_pri_vkliuchennom_svete",audio:"switch.zvuk_kasaniia",remote:"switch.zvuk_pri_upravlenii_iz_ha",motor:"switch.vibratsiia_pri_kasanii",volume:"number.gromkost_signala",duration:"number.dlitelnost_vibratsii",beep:"button.proverit_zvuk",buzz:"button.proverit_vibratsiiu"};
+const ids={double_tap:"switch.double_tap",hold:"switch.hold",extraEvent:"event.extra_gestures",doubleWindow:"number.double_window",holdDuration:"number.hold_duration",tap:"switch.detached_touch",tapEvent:"event.tap_panel",left:"switch.swipe_left",right:"switch.swipe_right",swipeEvent:"event.swipe_panel",daily:"sensor.tx_daily",health:"sensor.tx_health",audioReply:"sensor.tx_audio_reply",editBank:"select.profil_dlia_nastroiki_zon",editZone:"select.zona_podsvetki",tone0:"select.tx_tone_off",tone1:"select.tx_tone_on",dirC:"sensor.tx_studio_c",dirD:"sensor.tx_studio_d",speech:"media_player.tx_speech",heap:"sensor.tx_heap",transition0:"select.tx_transition_off",hold0:"number.tx_hold_off",fade0:"number.tx_fade_off",intensity0:"number.tx_intensity_off",test_transition0:"button.tx_test_transition_off",transition1:"select.tx_transition_on",hold1:"number.tx_hold_on",fade1:"number.tx_fade_on",intensity1:"number.tx_intensity_on",test_transition1:"button.tx_test_transition_on",dirA:"sensor.tx_studio_a",dirB:"sensor.tx_studio_b",reply:"sensor.tx_studio_reply",speed0:"number.tx_speed_off",speed1:"number.tx_speed_on",clips:"sensor.tx_clip_info",preview0:"button.tx_preview_off",preview1:"button.tx_preview_on",relay:"light.svet",off:"light.podsvetka_pri_vykliuchennom_svete",on:"light.podsvetka_pri_vkliuchennom_svete",map0:"sensor.tx_map_off",map1:"sensor.tx_map_on",stats:"sensor.tx_touch_stats",fx0:"select.effekt_pri_vykliuchennom_svete",fx1:"select.effekt_pri_vkliuchennom_svete",audio:"switch.zvuk_kasaniia",remote:"switch.zvuk_pri_upravlenii_iz_ha",motor:"switch.vibratsiia_pri_kasanii",volume:"number.gromkost_signala",duration:"number.dlitelnost_vibratsii",beep:"button.proverit_zvuk",buzz:"button.proverit_vibratsiiu"};
 const hex=rgb=>"#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("");
 const unpack=s=>{let n=[...s].reduce((v,c)=>v*64+abc.indexOf(c),0);return n?{rgb:[n>>16&255,n>>8&255,n&255],v:n>>>24,on:n>=3*2**32}:null};
 const pack=p=>{let n=p?(((2+Number(p.on))*256+p.v)*256+p.rgb[0])*65536+p.rgb[1]*256+p.rgb[2]:0;return [30,24,18,12,6,0].map(k=>abc[Math.floor(n/2**k)%64]).join("")};
@@ -94,6 +94,174 @@ summary{cursor:pointer;font-weight:600}
 #saveBox{margin-bottom:14px}
 #studio #book{min-width:0;width:0;max-width:100%}.bookTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.bookTools button{padding:10px 5px}#removeBook,#removeSlot{color:#ffb6a3;background:transparent}#archive{margin:10px 0;padding:12px 16px}#archive summary{font-weight:500}#bookMsg{color:var(--a)}
 `;
+const directions=["left","right"];
+const gestures=["tap","double_tap","hold",...directions];
+const directionName={tap:"Обычное касание",double_tap:"Двойное касание",hold:"Удержание",left:"Свайп влево",right:"Свайп вправо"};
+const gestureIcons={tap:"gesture-tap",double_tap:"gesture-double-tap",hold:"gesture-tap-hold",left:"gesture-swipe-left",right:"gesture-swipe-right"};
+const timing={double_tap:["doubleWindow","Пауза между касаниями",200,500],hold:["holdDuration","Длительность удержания",400,2000]};
+const gestureFields=()=>`<section id="gestures" hidden>
+<style>
+#gestures .gestureRow{padding:0;margin:8px 0;overflow:hidden}
+#gestures .gestureRow summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+#gestures summary::-webkit-details-marker{display:none}
+#gestures summary>span{display:grid;flex:1;min-width:0;gap:2px;overflow-wrap:anywhere}
+#gestures summary>ha-icon:first-child{color:var(--a)}
+#gestures details[open] summary>ha-icon:last-child{transform:rotate(180deg)}
+#gestures .gestureBody{padding:12px 14px 16px;border-top:1px solid #ffffff20}
+#gestures .gestureBody label:not(.line){display:grid;gap:5px;margin:12px 0}
+#gestures .gestureBody select{width:100%;min-width:0;text-overflow:ellipsis}
+#gestures .gestureBody a{display:block;color:var(--a);margin:10px 0}
+#gestures [data-enabled="yes"]{color:var(--a)}
+#gestures .gestureBody .hint{overflow-wrap:anywhere}
+</style>
+<div class="box">
+ <h3 id="gestureMode">Управление реле</h3>
+ <div class="hint" id="gestureStatus"></div>
+ <button class="outline wide gap" id="localOnly" hidden>Вернуть все касания на реле</button>
+ <div class="hint" id="lastSwipe"></div>
+</div>
+<div id="gestureControls"><div id="gestureActions">
+${gestures.map(dir=>`<details class="box gestureRow" name="touch-menu" id="gestureBox${dir}">
+ <summary>${icon(gestureIcons[dir])}<span><b>${directionName[dir]}</b><span class="hint" id="summary${dir}"></span></span>${icon("chevron-down")}</summary>
+ <div class="gestureBody" id="${dir==="tap"?"tapControls":"controls"+dir}">
+ ${toggle(dir,dir==="tap"?"Касание без реле":"Отправлять в HA")}
+ <p class="hint" id="explain${dir}"></p>
+ ${timing[dir]?`<div id="timing${dir}">${slider(...timing[dir],50)}</div>`:""}
+ <div id="form${dir}">
+ <label>Действие<select class="wide" id="kind${dir}">
+ <option value="event">Только событие HA</option>
+ <option value="toggleLight">Переключить светильник</option>
+ <option value="toggleSwitch">Переключить выключатель</option>
+ <option value="down">Уменьшить яркость</option><option value="up">Увеличить яркость</option>
+ <option value="script">Запустить сценарий</option><option value="scene">Включить сцену</option>
+ <option value="custom">Своё действие в HA</option></select></label>
+ <label id="pick${dir}">Устройство или сценарий<select class="wide" id="target${dir}"></select></label>
+ <label id="amount${dir}">Шаг яркости<select class="wide" id="step${dir}">${[1,5,10,15,20,25,50].map(n=>`<option value="${n}" ${n===10?"selected":""}>${n}%</option>`).join("")}</select></label>
+ <button class="wide gap" id="save${dir}">Создать автоматизацию</button></div>
+ <a id="edit${dir}" style="color:inherit" hidden>Открыть автоматизацию в HA ↗</a>
+ <div class="hint gap" role="status" id="hint${dir}"></div></div></details>`).join("")}</div></div></section>`;
+function swipeAutomation(entity,dir,alias,kind,target,step){
+ const actions=[];
+ if(kind==="toggleLight"||kind==="toggleSwitch"){
+  actions.push({action:kind==="toggleLight"?"light.toggle":"switch.toggle",target:{entity_id:target}})
+ }else if(kind==="down"||kind==="up"){
+  actions.push({action:"light.turn_on",target:{entity_id:target},data:{brightness_step_pct:kind==="down"?-step:step}})
+ }else if(kind==="script"||kind==="scene"){
+  actions.push({action:kind+".turn_on",target:{entity_id:target}})
+ }
+ return {alias,mode:"queued",max:10,
+  triggers:[{trigger:"state",entity_id:entity,not_from:["unavailable"],not_to:["unknown","unavailable"]}],
+  conditions:[{condition:"template",value_template:"{{ trigger.from_state is not none and trigger.to_state is not none and trigger.to_state.attributes.event_type == '"+dir+"' }}"}],
+  actions}
+}
+function setupSwipes(card){
+ const $=card.$,unit=card.cfg.unit;
+ const automationId=dir=>"tx_swipe_"+unit.mac+"_"+dir;
+ const eventId=dir=>card.id(dir==="tap"?"tapEvent":directions.includes(dir)?"swipeEvent":"extraEvent");
+ const supported=dir=>!!eventId(dir)&&["on","off"].includes(card.state(dir));
+ const saved=new Set();
+ const ready=()=>card.id("swipeEvent")&&directions.every(dir=>["on","off"].includes(card.state(dir)));
+ function form(dir){
+  const kind=$("kind"+dir).value;
+  const dim=kind==="up"||kind==="down",event=kind==="event",custom=kind==="custom";
+  const select=$("target"+dir),prev=select.value;
+  $("amount"+dir).hidden=!dim;
+  $("pick"+dir).hidden=event||custom;
+  $("save"+dir).hidden=event;
+  $("save"+dir).textContent=custom?"Создать и открыть в HA":"Создать автоматизацию";
+  const domain=dim||kind==="toggleLight"?"light":kind==="toggleSwitch"?"switch":kind;
+  const options=Object.values(card.h.states).filter(s=>s.entity_id.startsWith(domain+".")&&
+    !Object.values(unit.entities).includes(s.entity_id)&&
+    (!dim||s.attributes.supported_color_modes?.some(m=>!["onoff","unknown"].includes(m))));
+  options.sort((a,b)=>(a.attributes.friendly_name||a.entity_id).localeCompare(b.attributes.friendly_name||b.entity_id,"ru"));
+  select.replaceChildren(new Option("Выбери из списка",""),...options.map(s=>new Option(s.attributes.friendly_name||s.entity_id,s.entity_id)));
+  if(options.some(s=>s.entity_id===prev))select.value=prev;
+  $("save"+dir).disabled=!custom&&!select.value;
+  $("hint"+dir).textContent=event?"Событие "+eventId(dir)+" · "+dir:custom?"В HA останется добавить действие и сохранить изменения.":!options.length?"Нет подходящих устройств или сценариев.":dim?"Один жест меняет яркость на выбранный шаг.":"Сохранение не запускает действие."
+ }
+ for(const dir of gestures){
+  $(dir).onchange=()=>{
+   const value=$(dir).checked?"on":"off";
+   card.run(async()=>{await card.send(dir,"turn_"+value);await card.wait(()=>card.state(dir)===value)})
+  };
+  $("kind"+dir).onchange=$("target"+dir).onchange=()=>form(dir);
+  $("save"+dir).onclick=()=>card.run(async()=>{
+   if(!ready()||!supported(dir)||saved.has(dir))return;
+   const kind=$("kind"+dir).value,target=$("target"+dir).value;
+   if(kind==="event"||(!target&&kind!=="custom"))return;
+   const id=automationId(dir),path="config/automation/config/"+id;
+   const exists=await card.h.callApi("GET",path).then(()=>true,e=>{
+    if(e.message==="Resource not found"||e.status_code===404||e.status===404||e.error==="not_found")return false;
+    throw e
+   });
+   if(!exists){
+    const alias=unit.name+" · "+unit.short+" · "+directionName[dir];
+    await card.h.callApi("POST",path,swipeAutomation(eventId(dir),dir,alias,kind,target,Number($("step"+dir).value)))
+   }
+   saved.add(dir);
+   if(kind==="custom"||exists)location.assign("/config/automation/edit/"+id)
+  })
+ }
+ for(const [dir,[key]] of Object.entries(timing)){
+  const input=$(key);
+  input.oninput=()=>$(key+"Val").textContent=Number(input.value).toLocaleString("ru")+" мс";
+  input.onchange=()=>{
+   const value=Number(input.value);
+   card.run(async()=>{await card.send(key,"set_value",{value});await card.wait(()=>Number(card.state(key))===value)})
+  };
+ }
+ $("localOnly").onclick=()=>card.run(async()=>{
+  for(const dir of gestures){
+   if(card.state(dir)!=="on")continue;
+   await card.send(dir,"turn_off");
+   await card.wait(()=>card.state(dir)==="off")
+  }
+ });
+ card.drawSwipes=(open=false)=>{
+  const ok=ready();
+  $("gestureControls").hidden=$("gestureActions").hidden=!ok;
+  $("tapControls").hidden=$("gestureBoxtap").hidden=!supported("tap");
+  const active=gestures.filter(dir=>supported(dir)&&card.state(dir)==="on");
+  const detached=active.includes("tap");
+  const wait=active.includes("double_tap"),held=active.includes("hold");
+  $("gestureMode").textContent=!ok?"Жесты недоступны":detached?"Касание управляет HA":active.length?"Реле и жесты HA":"Только реле";
+  $("localOnly").hidden=!ok||!active.length;
+  const delay=wait?`Одиночное касание ждёт второго ${card.state("doubleWindow")} мс после отпускания.`:held?"Короткое касание срабатывает при отпускании.":active.some(d=>directions.includes(d))?"Касание срабатывает при отпускании или через 300 мс.":"Касание срабатывает сразу.";
+  $("gestureStatus").textContent=!ok?"Проверь доступность панели и поддержку жестов в прошивке.":active.length?delay+" Для назначенных жестов нужна связь с HA.":"Свет переключается сразу, даже без HA. Раскрой жест, выбери действие и включи его отдельно.";
+  if(!ok)return;
+  const last=[...new Set(gestures.map(eventId))].map(id=>card.h.states[id]).filter(s=>s&&directionName[s.attributes.event_type]&&Number.isFinite(Date.parse(s.state))).sort((a,b)=>Date.parse(b.state)-Date.parse(a.state))[0];
+  $("lastSwipe").textContent=last?"Последний жест · "+directionName[last.attributes.event_type]+" · "+new Date(last.state).toLocaleTimeString("ru"):"";
+  for(const dir of gestures){
+   const available=supported(dir);
+   $("gestureBox"+dir).hidden=!available;
+   if(!available)continue;
+   const enabled=active.includes(dir);
+   $(dir).checked=enabled;
+   const extra=dir==="double_tap"||dir==="hold";
+   const fallback=dir==="tap"?"Реле":extra?"Выключено":detached?"Как обычное касание · HA":"Как обычное касание · реле";
+   const id=automationId(dir);
+   const rule=!$("gestures").hidden&&Object.values(card.h.states).find(s=>s.entity_id.startsWith("automation.")&&s.attributes.id===id);
+   const exists=saved.has(dir)||!!rule;
+   const summary=$("summary"+dir);
+   summary.textContent=enabled?(rule?.state==="off"?"Автоматизация выключена":exists?"HA · "+(rule?.attributes.friendly_name||"Автоматизация"):"HA · Событие"):fallback;
+   summary.setAttribute?.("data-enabled",enabled?"yes":"no");
+   $("explain"+dir).textContent=dir==="tap"?"При включении реле сохраняет своё положение. Без связи с HA действие не выполнится.":dir==="hold"?"Подержи палец и отпусти. Действие выполняется один раз при отпускании. Если отпустить позже 6 с, жест отменяется.":dir==="double_tap"?"Два быстрых касания дают одно действие. Одиночное касание подождёт указанный интервал.":"Включённый свайп выполняет действие HA. Выключенный работает как обычное касание.";
+   if(timing[dir]){
+    const [key]=timing[dir],value=Number(card.state(key));
+    $("timing"+dir).hidden=!Number.isFinite(value);
+    if(Number.isFinite(value)&&card.shadowRoot?.activeElement!==$(key)){
+     $(key).value=value;
+     $(key).oninput()
+    }
+   }
+   $("form"+dir).hidden=exists;
+   $("edit"+dir).hidden=!exists;
+   $("edit"+dir).href="/config/automation/edit/"+id;
+   if(exists)$("hint"+dir).textContent=enabled?"Настроить или заменить действие можно в HA.":"Автоматизация сохранена. Включи жест выше, когда будешь готов.";
+   else if(open || !$("target"+dir).options?.length)form(dir)
+  }
+ }
+}
 const toggle=(id,title)=>'<label class="line">'+title+'<input type="checkbox" id="'+id+'"></label>';
 const slider=(id,title,min=0,max=100,step=1)=>'<label class="line" for="'+id+'">'+title+'<output id="'+id+'Val"></output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'">';
 function studio(card,add){
@@ -913,7 +1081,7 @@ nav{flex-wrap:wrap;gap:6px}
  <div id="panelAlias" hidden><label for="aliasText">Название в моей карточке</label>
  <div class="row"><input id="aliasText" maxlength="42" placeholder="Например, спальня"><button id="aliasSave">Сохранить</button></div>
  <p class="hint">Оставь пустым для имени из Home Assistant.</p></div>
- <nav><button data-tab="leds" class="active">Подсветка</button><button data-tab="studio">Анимации</button><button data-tab="transitions">Переходы</button><button data-tab="feedback">Звук</button><button data-tab="notices">Уведомления</button><button data-tab="device">Ещё</button></nav>
+ <nav><button data-tab="leds" class="active">Подсветка</button><button data-tab="studio">Анимации</button><button data-tab="transitions">Переходы</button><button data-tab="gestures">Жесты</button><button data-tab="feedback">Звук</button><button data-tab="notices">Уведомления</button><button data-tab="device">Ещё</button></nav>
  <fieldset id="controls"><section id="leds"><details class="box gap tx16" id="nightMenu"><summary>День и ночь</summary>
 <p class="hint">Днём работают твои обычные профили. Ночью можно приглушить подсветку и звуки. Время московское.</p>
 <label class="line">Ночной режим по времени<input type="checkbox" id="nightOn"></label>
@@ -1017,6 +1185,7 @@ ${slider("intensity"+i,"Яркость эффекта",1,100,1)}
 <p class="hint gap">Время возврата прибавляется к длительности. При 0 с профиль вернётся сразу. Проверка меняет только подсветку и возвращает текущий профиль.</p>
 <button id="goStudio" class="outline wide">Создать анимацию</button>
 </section>
+${gestureFields()}
 <section id="feedback" hidden><div class="grid">
  <div class="box"><h3>${icon("volume-high")}　Звук</h3>${toggle("audio","При касании")}${toggle("remote","При управлении из HA")}<div class="bar"></div>${slider("volume","Громкость")}<button class="wide" id="beep">Проверить звук</button></div>
  <div class="box"><h3>${icon("vibrate")}　Вибрация</h3>${toggle("motor","При касании")}<div class="bar"></div>${slider("duration","Длительность",10,120,5)}<button class="wide" id="buzz">Проверить вибрацию</button></div></div>
@@ -1078,7 +1247,8 @@ ${slider("intensity"+i,"Яркость эффекта",1,100,1)}
  <div class="box info"><h3>Память ESP32</h3><div id="heapReport" class="hint"></div><div class="bar"></div><h3>Как настроить контур</h3><p>Точка у профиля отмечает активный. Выбор профиля не переключает свет. Схема показывает сохранённый рисунок до анимации.</p><p>Нажимай номера для выбора нескольких LED. «Общий цвет» убирает индивидуальные цвета. Яркость точек умножается на яркость профиля.</p><p>«Снять выбор» снимает выделение. Его общий цвет виден на точках без личных настроек.</p><a href="/config/devices/device/1a125d8ade7065cdf44cefa87e44789c">Открыть устройство в HA ↗</a></div></div></section>
  <footer class="line"><span id="msg" role="status"></span><span>28 LED</span></footer></ha-card>`;
  const $=this.$;
- this.shadowRoot.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{this.shadowRoot.querySelectorAll("nav button").forEach(v=>{v.classList.toggle("active",b===v);$(v.dataset.tab).hidden=b!==v});if(b.dataset.tab==="notices")this.openNotices();if(b.dataset.tab==="studio")this.preview()});
+ setupSwipes(this);
+ this.shadowRoot.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{this.shadowRoot.querySelectorAll("nav button").forEach(v=>{v.classList.toggle("active",b===v);$(v.dataset.tab).hidden=b!==v});if(b.dataset.tab==="gestures")this.drawSwipes(true);if(b.dataset.tab==="notices")this.openNotices();if(b.dataset.tab==="studio")this.preview()});
  const add=(parent,txt,fn)=>{const b=document.createElement("button");b.textContent=txt;b.onclick=fn;$(parent).append(b);return b};
  this.dots=all.map(i=>{let s=sides.findIndex(a=>a.includes(i)),k=sides[s].indexOf(i)+2;
  const b=add("map","",()=>{const set=new Set(this.sel);set.has(i)?set.delete(i):set.add(i);this.choose(set)});
@@ -1211,6 +1381,7 @@ ${slider("intensity"+i,"Яркость эффекта",1,100,1)}
  this.refreshStudio();this.refreshExtras();
  $("tempo").hidden=$("effect").selectedIndex<1;
  $("fxHint").textContent=["Рисунок без анимации","Плавное изменение яркости","Для движения задай разные цвета точек","Цвета меняются на всех включённых точках"][$("effect").selectedIndex]||"Цвета задаёт пресет из «Анимаций». Здесь регулируются яркость и скорость.";
+ this.drawSwipes();
  for(const k of ["audio","motor","remote"])$(k).checked=this.state(k)==="on";
  for(const k of ["volume","duration"])if(this.shadowRoot.activeElement!==$(k)){ $(k).value=this.state(k);$(k).oninput() }
  if(!this.busy)this.say(edited?"Есть изменения · нажми «Применить»":"Связь с выключателем установлена");
@@ -1218,7 +1389,7 @@ ${slider("intensity"+i,"Яркость эффекта",1,100,1)}
  async run(fn){
  if(this.busy)return;this.busy=true;this.onBusy();this.say("Отправляю…");this.draw();
  let error;
- try{await fn()}catch(e){error=e.message||String(e);if(!$("device").hidden)$("copyHint").textContent=error;if(!$("notices").hidden)$("noticeHint").textContent=error;if(!$("feedback").hidden)$("soundHint").textContent=error;if(!$("leds").hidden&&$("nightMenu").open)$("nightHint").textContent=error;if(!this.$("studio").hidden){this.$("sceneStatus").textContent=error;this.$("bookMsg").textContent=error}for(const i of [0,1])this.$("progress"+i).textContent=""}
+ try{await fn()}catch(e){error=e.message||String(e);const $=this.$;if(!this.$("device").hidden)this.$("copyHint").textContent=error;if(!$("notices").hidden)$("noticeHint").textContent=error;if(!$("feedback").hidden)$("soundHint").textContent=error;if(!$("leds").hidden&&$("nightMenu").open)$("nightHint").textContent=error;if(!this.$("studio").hidden){this.$("sceneStatus").textContent=error;this.$("bookMsg").textContent=error}for(const i of [0,1])this.$("progress"+i).textContent=""}
  this.busy=false;this.onBusy();this.draw();this.say(error||"Готово",!!error)
  }
  send(k,action,data={}){const entity_id=this.id(k);return this.h.callService(entity_id.split(".")[0],action,{entity_id,...data})}
@@ -1292,7 +1463,7 @@ ${slider("intensity"+i,"Яркость эффекта",1,100,1)}
  }
 }
 const unitTag="tx-ultimate-unit-v17";
-const keysByName={"TX Daily": "daily", "TX Health": "health", "TX Audio Reply": "audioReply", "Профиль для настройки зон": "editBank", "Зона подсветки": "editZone", "TX Tone Off": "tone0", "TX Tone On": "tone1", "TX Studio C": "dirC", "TX Studio D": "dirD", "TX Speech": "speech", "TX Heap": "heap", "TX Transition Off": "transition0", "TX Hold Off": "hold0", "TX Fade Off": "fade0", "TX Intensity Off": "intensity0", "TX Test Transition Off": "test_transition0", "TX Transition On": "transition1", "TX Hold On": "hold1", "TX Fade On": "fade1", "TX Intensity On": "intensity1", "TX Test Transition On": "test_transition1", "TX Studio A": "dirA", "TX Studio B": "dirB", "TX Studio Reply": "reply", "TX Speed Off": "speed0", "TX Speed On": "speed1", "TX Clip Info": "clips", "TX Preview Off": "preview0", "TX Preview On": "preview1", "Свет": "relay", "Подсветка при выключенном свете": "off", "Подсветка при включённом свете": "on", "TX Map Off": "map0", "TX Map On": "map1", "TX Touch Stats": "stats", "Эффект при выключенном свете": "fx0", "Эффект при включённом свете": "fx1", "Звук касания": "audio", "Звук при управлении из HA": "remote", "Вибрация при касании": "motor", "Громкость сигнала": "volume", "Длительность вибрации": "duration", "Проверить звук": "beep", "Проверить вибрацию": "buzz"};
+const keysByName={"Двойное касание":"double_tap","Удержание":"hold","Дополнительные жесты":"extraEvent","Интервал двойного касания":"doubleWindow","Порог удержания":"holdDuration","Касание без реле":"tap","Касание панели":"tapEvent","Свайп влево":"left","Свайп вправо":"right","Свайп панели":"swipeEvent","TX Daily": "daily", "TX Health": "health", "TX Audio Reply": "audioReply", "Профиль для настройки зон": "editBank", "Зона подсветки": "editZone", "TX Tone Off": "tone0", "TX Tone On": "tone1", "TX Studio C": "dirC", "TX Studio D": "dirD", "TX Speech": "speech", "TX Heap": "heap", "TX Transition Off": "transition0", "TX Hold Off": "hold0", "TX Fade Off": "fade0", "TX Intensity Off": "intensity0", "TX Test Transition Off": "test_transition0", "TX Transition On": "transition1", "TX Hold On": "hold1", "TX Fade On": "fade1", "TX Intensity On": "intensity1", "TX Test Transition On": "test_transition1", "TX Studio A": "dirA", "TX Studio B": "dirB", "TX Studio Reply": "reply", "TX Speed Off": "speed0", "TX Speed On": "speed1", "TX Clip Info": "clips", "TX Preview Off": "preview0", "TX Preview On": "preview1", "Свет": "relay", "Подсветка при выключенном свете": "off", "Подсветка при включённом свете": "on", "TX Map Off": "map0", "TX Map On": "map1", "TX Touch Stats": "stats", "Эффект при выключенном свете": "fx0", "Эффект при включённом свете": "fx1", "Звук касания": "audio", "Звук при управлении из HA": "remote", "Вибрация при касании": "motor", "Громкость сигнала": "volume", "Длительность вибрации": "duration", "Проверить звук": "beep", "Проверить вибрацию": "buzz"};
 function inventory(entries,devices,services,areas){
  const nodes=new Map();
  for(const e of entries){
@@ -1318,7 +1489,7 @@ function inventory(entries,devices,services,areas){
   const suffix="_"+n.short+"_tx_scene";
   const match=Object.keys(services.esphome||{}).filter(k=>k.endsWith(suffix));
   if(match.length===1)n.base=match[0].slice(0,-5);
-  n.complete=Object.keys(ids).every(k=>n.entities[k]);
+  n.complete=Object.keys(ids).every(k=>[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
   n.actions=n.base&&["scene","clip","paint","daily","notice","read_clip"].every(k=>services.esphome[n.base+k]);
   list.push(n)
  }

@@ -1,0 +1,111 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+const source=readFileSync("dist/tx-ultimate-card.js","utf8");
+const ctx=vm.createContext({HTMLElement:class{},window:{},Option:class{constructor(label,value){this.value=value}},customElements:{get(){},define(){}}});
+vm.runInContext(source.replace("function inventory(","globalThis.g={inventory,ids,keysByName,swipeAutomation,setupSwipes};function inventory("),ctx);
+const {swipeAutomation,setupSwipes,inventory,ids,keysByName}=ctx.g;
+test("independent directions, repeated state changes, step size, scenes and scripts",()=>{
+ for(const [kind,step] of [["down",-15],["up",15],["scene",null],["script",null],["custom",null]]){
+  const cfg=swipeAutomation("event.wall","right","demo",kind,"light.desk",15);
+  assert.equal(cfg.triggers[0].entity_id,"event.wall");
+  assert.equal(cfg.triggers[0].attribute,undefined);
+  assert.ok(cfg.conditions[0].value_template.includes("'right'"));
+  if(step)assert.equal(cfg.actions[0].data.brightness_step_pct,step);
+  else if(kind==="custom")assert.equal(cfg.actions.length,0);
+  else assert.equal(cfg.actions[0].action,kind+".turn_on");
+ }
+});
+test("legacy panels are still discovered, optional gestures map via registry",()=>{
+ const mac="112233445566";
+ const rows=Object.entries(keysByName).map(([name,k])=>({unique_id:mac+"/switch/ignored/"+name,entity_id:ids[k],device_id:"wall",platform:"esphome"}));
+ const discover=entries=>inventory(entries,[{id:"wall"}],{esphome:{}},{})[0];
+ assert.ok(discover(rows.filter(r=>!r.unique_id.includes("Свайп"))).complete);
+ assert.equal(discover(rows).entities.left,ids.left);
+});
+test("opening the tab writes nothing and creation cannot overwrite an existing rule",async()=>{
+ const nodes={},calls=[];
+ const $=k=>nodes[k]??={value:k.startsWith("kind")?"event":"",replaceChildren(){}};
+ const entities={left:"switch.l",right:"switch.r",swipeEvent:"event.wall"};
+ const h={states:{"light.demo":{entity_id:"light.demo",attributes:{supported_color_modes:["brightness"]}}},callApi:async(method,path,data)=>{
+  calls.push([method,path,data]);
+  if(method==="GET"&&path.endsWith("_left"))throw {status_code:404};
+ }};
+ ctx.location={assign:p=>calls.push(["open",p])};
+ const card={$,id:k=>entities[k],h,cfg:{unit:{mac:"001122334455",entities}},state:()=>"off",run:fn=>fn()};
+ setupSwipes(card);card.drawSwipes();
+ assert.equal(calls.length,0);
+ for(const d of ["left","right"]){
+  $("kind"+d).value="up";$("kind"+d).onchange();$("target"+d).value="light.demo";$("step"+d).value="10";
+  await $("save"+d).onclick();
+ }
+ assert.equal(calls.filter(([m])=>m==="POST").length,1);
+ assert.equal(calls[1][1],"config/automation/config/tx_swipe_001122334455_left");
+ assert.equal(calls[1][2].actions[0].target.entity_id,"light.demo");
+ assert.equal(calls.at(-1)[0],"open");
+});
+test("tap creates its own rule without commanding the relay, and legacy panels hide it",async()=>{
+ const nodes={},calls=[];
+ const $=k=>nodes[k]??={value:k.startsWith("kind")?"event":"",replaceChildren(...args){this.options=args}};
+ const entities={left:"switch.l",right:"switch.r",swipeEvent:"event.wall",relay:"light.wall"};
+ const h={states:{"light.wall":{entity_id:"light.wall",attributes:{}},"light.bulb":{entity_id:"light.bulb",attributes:{}}},callApi:async(method,path,data)=>{
+  if(method==="GET")throw {status_code:404};
+  calls.push([method,path,data]);
+ }};
+ const card={$,id:k=>entities[k],h,cfg:{unit:{mac:"001122334455",entities}},state:()=>"off",run:fn=>fn(),send:async(k,v)=>calls.push([k,v]),wait:async()=>{}};
+ setupSwipes(card);card.drawSwipes(true);
+ assert.ok($("tapControls").hidden&&$("gestureBoxtap").hidden);
+ entities.tap="switch.detached";entities.tapEvent="event.tap";
+ card.drawSwipes(true);
+ assert.ok(!$("tapControls").hidden&&!$("gestureBoxtap").hidden);
+ $("kindtap").value="toggleLight";$("kindtap").onchange();
+ assert.deepEqual(Array.from($("targettap").options,x=>x.value),["","light.bulb"]);
+ $("targettap").value="light.bulb";
+ await $("savetap").onclick();
+ assert.equal(calls.length,1);
+ const [method,path,cfg]=calls[0];
+ assert.equal(method,"POST");
+ assert.ok(path.endsWith("_tap"));
+ assert.equal(cfg.triggers[0].entity_id,"event.tap");
+ assert.ok(cfg.conditions[0].value_template.includes("'tap'"));
+ assert.equal(cfg.actions[0].action,"light.toggle");
+ assert.equal(cfg.actions[0].target.entity_id,"light.bulb");
+ $("tap").checked=true;
+ $("tap").onchange();
+ assert.deepEqual(calls[1],["tap","turn_on"]);
+});
+test("double and hold use separate conditions, configurable timing and reversible routing",async()=>{
+ const nodes={},calls=[],rules=[];
+ const $=k=>nodes[k]??={value:k.startsWith("kind")?"event":"",replaceChildren(...args){this.options=args}};
+ const entities={left:"switch.l",right:"switch.r",swipeEvent:"event.wall",tapEvent:"event.tap",extraEvent:"event.extra",tap:"switch.t",double_tap:"switch.d",hold:"switch.h"};
+ const states={left:"off",right:"off",tap:"off",double_tap:"off",hold:"off",doubleWindow:"300",holdDuration:"650"};
+ const h={states:{"script.bed":{entity_id:"script.bed",attributes:{}}},callApi:async(method,path,data)=>{
+  if(method==="GET")throw {status_code:404};
+  rules.push([path,data]);
+ }};
+ const card={$,id:k=>entities[k],h,cfg:{unit:{mac:"001122334455",entities}},state:k=>states[k],run:fn=>fn(),
+ send:async(k,op,x)=>{calls.push(k);states[k]=op==="set_value"?String(x.value):op.slice(5)},wait:async cb=>assert.ok(cb())};
+ setupSwipes(card);card.drawSwipes(true);
+ assert.equal($("gestureMode").textContent,"Только реле");
+ assert.equal(calls.length,0);
+ for(const d of ["double_tap","hold"]){
+  $("kind"+d).value="script";$("kind"+d).onchange();$("target"+d).value="script.bed";
+  await $("save"+d).onclick();
+  const [path,cfg]=rules.at(-1);
+  assert.ok(path.endsWith("_"+d));
+  assert.equal(cfg.triggers[0].entity_id,"event.extra");
+  assert.ok(cfg.conditions[0].value_template.includes("'"+d+"'"));
+  assert.equal(cfg.actions[0].action,"script.turn_on");
+  assert.equal(states[d],"off");
+  $(d).checked=true;$(d).onchange();
+ }
+ $("holdDuration").value="850";await $("holdDuration").onchange();
+ assert.equal(states.holdDuration,"850");
+ await $("localOnly").onclick();
+ assert.equal(states.hold,"off");
+ assert.equal(states.double_tap,"off");
+ assert.equal(states.holdDuration,"850");
+ assert.equal(rules.length,2);
+ assert.ok(!calls.includes("relay"));
+});
