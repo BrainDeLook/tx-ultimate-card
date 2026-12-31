@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 BrainDeLook
 (()=>{
-const cardVersion="17.4.0";
+const cardVersion="17.4.1";
 const tag="tx-ultimate-card";
 if(customElements.get(tag))return;
 const abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -97,15 +97,21 @@ const directions=["left","right"];
 const gestures=["tap","double_tap","hold",...directions];
 const directionName={tap:"Обычное касание",double_tap:"Двойное касание",hold:"Удержание",left:"Свайп влево",right:"Свайп вправо"};
 const gestureSlots={tap:2,left:3,right:4,double_tap:5,hold:6};
+const profileFade="Плавный переход";
 const transitionSlots=[0,1,...Object.values(gestureSlots)];
 function transitionFields(i,title){
  return `<div class="line"><b>${title}</b><span class="tag" id="total${i}"></span></div>
 <label class="${i<2?"line":""}">Пресет<select id="transition${i}" aria-label="Пресет · ${title}"></select></label>
 <fieldset id="timing${i}">
 ${slider("hold"+i,"Длительность",100,15000,100)}
+<p id="fadeHint${i}" class="hint" hidden>Подсветка плавно сменит один профиль на другой. Проверка покажет переход и вернёт текущий профиль.</p>
+<div id="presetSettings${i}">
 ${slider("fade"+i,"Плавный возврат",0,5000,50)}
+${i<2?`<div id="leadBox${i}" hidden>
+${slider("lead"+i,"Начать до конца анимации",0,5000,10)}
+<p class="hint" id="leadHint${i}"></p></div>`:""}
 <div class="track"><span id="blend${i}"></span></div>
-${slider("intensity"+i,"Яркость эффекта",1,100,1)}
+${slider("intensity"+i,"Яркость эффекта",1,100,1)}</div>
 <button type="button" class="outline wide" id="test_transition${i}">Проверить только подсветку</button>
 </fieldset>`
 }
@@ -440,6 +446,9 @@ function studio(card,add){
  function header(){
    $("frameLabel").textContent=advanced?"Кадр "+(idx+1):title();
    $("previewTag").textContent=advanced?"Точная настройка":"Предпросмотр";
+   $("mixControls").hidden=chosen!==10||advanced;
+   $("standardColors").hidden=chosen===10&&!advanced;
+   $("reverse").hidden=chosen===10&&$("mixStyle").value==="ring";
    $("reverse").textContent=backwards?"← Назад":"Вперёд →";
    $("rateVal").textContent=($("rate").value/100).toLocaleString("ru-RU")+"×";
    $("rate").disabled=advanced;$("reverse").disabled=advanced;
@@ -476,13 +485,14 @@ function studio(card,add){
    mark();draw();auto()
  };
  $("reverse").onclick=()=>{
+   if(chosen===10){backwards=!backwards;updateMix();return}
    edit(true);backwards=!backwards;
    frames.reverse();baseTimes.reverse();if(original)original=[...original].reverse();
    idx=0;draw();auto()
  };
- const styles=["#6251ff,#27c4c0,#66fac6","#171923,#9f411b,#ffb048,#fff4ce","#ff7b32,#c93a63,#493675","#10479e,#46fbff,#156bb4","","#152351,#3588fa,#1bc9e1,#193785","#102038,#2d74eb,#d9ffff","#242436,#d48bfa,#242436","#ff706c,#ffc442,#34dfa5,#418cff,#cf65ff","#55fae3,#1e5078,#55fae3"];
- for(const k of [1,6,7,5,0,8,2,3,9]){
-   const b=add("moves",["Сияние","Комета","Закат","Прилив","","Озеро","Метеор","Дыхание","Радуга","Две волны"][k],()=>startTemplate(k));
+ const styles=["#6251ff,#27c4c0,#66fac6","#171923,#9f411b,#ffb048,#fff4ce","#ff7b32,#c93a63,#493675","#10479e,#46fbff,#156bb4","","#152351,#3588fa,#1bc9e1,#193785","#102038,#2d74eb,#d9ffff","#242436,#d48bfa,#242436","#ff706c,#ffc442,#34dfa5,#418cff,#cf65ff","#55fae3,#1e5078,#55fae3","#ff922e,#ffd679"];
+ for(const k of [10,1,6,7,5,0,8,2,3,9]){
+   const b=add("moves",["Сияние","Комета","Закат","Прилив","","Озеро","Метеор","Дыхание","Радуга","Две волны","От цвета к цвету"][k],()=>startTemplate(k));
    b.dataset.index=k;b.style.setProperty("--colors",styles[k])
  }
  function startTemplate(k){
@@ -493,6 +503,83 @@ function studio(card,add){
  }
  $("blank").onclick=()=>startTemplate(4);
  card.preview=auto;card.stopPreview=stop;
+ function profileColor(bank){
+   const map=card.maps?.[bank];
+   if(!map)return bank?"#ffd679":"#ff922e";
+   const colors=new Map();
+   for(const i of all){
+     const pixel=map[i+1]||map[0];
+     if(pixel.on&&pixel.v){
+       const color=hex(pixel.rgb);
+       colors.set(color,(colors.get(color)||0)+1)
+     }
+   }
+   return [...colors].sort((a,b)=>b[1]-a[1])[0]?.[0]||hex(map[0].rgb)
+ }
+ function initMix(){
+   chosen=10;idx=0;history=[];resetPalette();
+   frames=Array.from({length:16},()=>({ms:200,curve:1,rgb:all.map(()=>[0,0,0])}));
+   controls();scope(true);
+   $("sceneName").value="Два цвета";$("mixStyle").value="flight";
+   $("mixFrom").value=profileColor(0);$("mixTo").value=profileColor(1);
+   updateMix()
+ }
+ function mixFrame(style,rev,j,a,b){
+   return all.map(i=>{
+     const x=rev?1-i:i,d=(x-j*28/16+70)%28-14;
+     if(style==="point"&&j===15&&(rev?i<=2||i>=26:i<=3||i===27))return [0,0,0];
+     const tail=Math.exp(-((28-d)%28)/4.2)*(.86+.14*Math.cos(((x+28)%28)*7+j*Math.PI/4));
+     const light=style==="ring"?1:rev&&j<=5&&i>=12&&i<20?0:Math.round(255*Math.max(Math.exp(-.5*d*d),tail))/255;
+     const t=style==="ring"?0.5-0.5*Math.cos(j*Math.PI/8):style==="point"?Math.min(1,Math.max(0,(1.55-d)/1.15)):Math.min(1,j/12);
+     const u=style==="ring"?t:t*t*(3-2*t);
+     return a.map((v,c)=>Math.round(light*((1-u)*v**1.6+u*b[c]**1.6)**.625))
+   })
+ }
+ const mixRGB=s=>s.slice(1).match(/../g).map(x=>parseInt(x,16));
+ function mixLabels(){
+   const style=$("mixStyle").value;
+   $("mixBar").style.background="linear-gradient(90deg,"+$("mixFrom").value+","+$("mixTo").value+")";
+   $("mixNote").textContent=(style==="ring"?"Контур плавно меняет цвет и возвращается к началу.":style==="point"?"Каждая точка меняет цвет при прохождении метеора.": "Метеор меняет оттенок по ходу движения. Новый круг начинается с первого цвета.")+
+    (style!=="ring"&&backwards?" Финиш на № 20 рассчитан на 1 с движения и 0,3 с возврата.":"")
+ }
+ // The device stores only frames. Recognise a template only when every pixel matches.
+ function restoreMix(){
+   if(frames.length!==16||frames.some(f=>f.curve!==1))return;
+   for(const style of ["flight","ring","point"])for(const rev of [false,true]){
+     const first=frames[0].rgb[rev?1:0];
+     const b=style==="point"?first:style==="ring"?frames[8].rgb[0]:frames[12].rgb[rev?8:21];
+     let a=first;
+     if(style==="point"){
+       const preferred=mixRGB(profileColor(rev?1:0));
+       // Frame 3 has a leading pixel at distance 1.75, entirely in the start colour.
+       const sample=frames[3].rgb[rev?22:7];
+       a=sample.map((v,c)=>{
+         const choices=[preferred[c]];
+         for(let n=Math.max(0,Math.floor((v-.5)*255/55));n<=Math.min(255,Math.ceil((v+.5)*255/55));n++)choices.push(n);
+         return choices.find(n=>frames.every((f,j)=>mixFrame(style,rev,j,[n],[b[c]]).every((p,i)=>p[0]===f.rgb[i][c])))
+       });
+       if(a.includes(undefined))continue
+     }
+     if(!frames.every((f,j)=>mixFrame(style,rev,j,a,b).every((p,i)=>p.every((v,c)=>v===f.rgb[i][c]))))continue;
+     chosen=10;backwards=rev;$("mixStyle").value=style;
+     $("mixFrom").value=hex(a);$("mixTo").value=hex(b);mixLabels();return
+   }
+ }
+ function updateMix(){
+   const style=$("mixStyle").value,a=mixRGB($("mixFrom").value),b=mixRGB($("mixTo").value);
+   mixLabels();
+   frames.forEach((f,j)=>{f.rgb=mixFrame(style,backwards,j,a,b)});
+   idx=0;mark();draw();auto()
+ }
+ for(const id of ["mixFrom","mixTo"])$(id).oninput=updateMix;
+ $("mixStyle").onchange=updateMix;
+ $("mixSwap").onclick=()=>{
+   const a=$("mixFrom").value;$("mixFrom").value=$("mixTo").value;$("mixTo").value=a;updateMix()
+ };
+ for(const bank of [0,1])$(bank?"mixOn":"mixOff").onclick=()=>{
+   $("mixFrom").value=profileColor(1-bank);$("mixTo").value=profileColor(bank);
+   backwards=!bank;updateMix()
+ };
 
  function scope(whole){
    $("allColors").hidden=!whole;$("frameColors").hidden=whole;
@@ -568,7 +655,7 @@ function studio(card,add){
  function mark(){dirty=true;$("draft").dataset.dirty="true";$("draft").textContent="Черновик";$("sceneStatus").textContent=""}
  function edit(color=false){
    history.push({idx,frames:structuredClone(frames),original,baseTimes:[...baseTimes],backwards,rate:$("rate").value});
-   if(!color)resetPalette();
+   if(!color){if(chosen===10)chosen=-1;resetPalette()}
    if(history.length>25)history.shift();
    mark()
  }
@@ -622,6 +709,9 @@ function studio(card,add){
  $("curve").onchange=()=>{edit();frames[idx].curve=$("curve").selectedIndex;draw()};
  $("sceneName").oninput=()=>{mark();header()};
  function template(k){
+   if(k===10){
+     initMix();return
+   }
    chosen=k;const count=[12,14,4,14,1,16,16,12,16,14][k];
    frames=Array.from({length:count},(_,j)=>({ms:[700,180,1600,340,500,450,125,400,300,250][k],curve:k===1||k===3||k>=5?1:0,rgb:all.map(i=>{
      const x=(i/28-j/count+1)%1;
@@ -657,16 +747,39 @@ function studio(card,add){
  const slot=()=>Number($("slot").value);
  $("goStudio").onclick=()=>card.shadowRoot.querySelector('[data-tab="studio"]').click();
  const seconds=ms=>(ms/1000).toLocaleString("ru-RU",{maximumFractionDigits:2})+" с";
- function timing(i){
-   const hold=Number($("hold"+i).value),fade=Number($("fade"+i).value);
+ function timing(i,dragging=false){
+   const hold=Number($("hold"+i).value),fade=$("transition"+i).value===profileFade?0:Number($("fade"+i).value);
    $("hold"+i+"Val").textContent=seconds(hold);
    $("fade"+i+"Val").textContent=fade?seconds(fade):"Сразу";
    $("intensity"+i+"Val").textContent=$("intensity"+i).value+"%";
-   $("total"+i).textContent=$("timing"+i).disabled?"Выкл":seconds(hold+fade);
-   $("blend"+i).style.width=(100*fade/(hold+fade))+"%"
+   let lead=0;
+   if(i<2){
+     const key="lead"+i,range=$(key),supported=!!card.id(key);
+     $("leadBox"+i).hidden=!supported;
+     if(supported){
+       const limit=Math.min(hold,fade),requested=Number(card.state(key));
+       range.max=limit;
+       range.disabled=!fade;
+       if(!dragging&&card.shadowRoot.activeElement!==range&&Number.isFinite(requested))range.value=requested;
+       lead=Number(range.value);
+       $(key+"Val").textContent=lead+" мс";
+       $("leadHint"+i).textContent=!fade?"Увеличь плавный возврат, чтобы подсветка начала проявляться раньше.":(lead?"Основная подсветка начнёт проявляться через "+seconds(hold-lead)+" от старта.":"Подсветка появится после анимации.")+" Весь переход — "+seconds(hold+fade-lead)+"."+(requested>limit?" Опережение ограничено длительностью анимации и возврата.":"")
+     }
+   }
+   $("total"+i).textContent=$("timing"+i).disabled?"Выкл":seconds(hold+fade-lead);
+   $("blend"+i).style.width=(100*fade/(hold+fade-lead))+"%"
  }
  for(const i of transitionSlots){
    const k="transition"+i;
+   if(i<2){
+     const key="lead"+i,range=$(key);
+     range.oninput=()=>timing(i,true);
+     range.onchange=()=>{
+       const value=Number(range.value);
+       range.blur();
+       card.run(async()=>{await card.send(key,"set_value",{value});await card.wait(()=>Number(card.state(key))===value)})
+     }
+   }
    $(k).onchange=()=>{
      const option=$(k).value;
      card.run(async()=>{await card.send(k,"select_option",{option});await card.wait(()=>card.state(k)===option)})
@@ -691,7 +804,7 @@ function studio(card,add){
     (gestures.some(dir=>dest==="transition"+gestureSlots[dir])?"Назначит анимацию жесту. Сам жест включается отдельно.":"Сработает один раз при переключении света."):"Анимация появится в списках пресетов. Подсветка останется прежней." ;
    $("saveScene").textContent=($("destination").value?"Сохранить и применить":"Сохранить")+(lib[i]?.count?" вместо «"+lib[i].name+"»":"")
  }
- $("slot").onchange=buttons;$("library").onchange=buttons;$("destination").onchange=buttons;
+ $("slot").onchange=buttons;$("library").onchange=()=>{$("slotStatus").textContent="";buttons()};$("destination").onchange=buttons;
  async function exchange(i,page,payload=""){
    const token=1+Math.floor(Math.random()*2000000000),tag=token+":";
    await card.h.callService("esphome",card.cfg.unit.base+"scene",{slot:i,page,token,payload});
@@ -730,7 +843,7 @@ function studio(card,add){
    if(free<0)message("Нет свободных мест. Выбери замену вручную или сохрани в HA.")
  }
  function openCopy(entry){
-   frames=entry.list;idx=0;history=[];resetPalette();chosen=-1;controls();scope(true);mark();
+   frames=entry.list;idx=0;history=[];resetPalette();chosen=-1;controls();restoreMix();scope(true);mark();
    $("sceneName").value=entry.name;$("library").value="";chooseFree();draw();auto()
  }
  const ws=(type,data={})=>card.h.callWS({type:"frontend/"+type+"_user_data",key:userKey,...data});
@@ -766,16 +879,18 @@ function studio(card,add){
    await refreshBook();message("Удалено из HA")
  });
  $("removeSlot").onclick=()=>card.run(async()=>{
-   const i=Number($("library").value);
+   if(!$("library").value)return;
+   const i=Number($("library").value),entry=lib[i];
    const assigned=gestures.filter(dir=>$("transition"+gestureSlots[dir]).selectedIndex===i+1);
    if(assigned.length)throw Error("Сначала смени пресет в настройках жестов · "+assigned.map(dir=>directionName[dir]).join(", "));
-   if([0,1].some(b=>$("assign"+b).selectedIndex===i+4||$("transition"+b).selectedIndex===i+1))throw Error("Пресет используется. Сначала смени его в подсветке или переходах.");
+   if([0,1].some(b=>$("assign"+b).selectedIndex===i+4||card.state("transition"+b)===card.h.states[card.id("transition"+b)].attributes.options[i+1]))throw Error("Пресет используется. Сначала смени его в подсветке или переходах.");
    const notice=await card.noticeUsesSlot(i+1);
    if(notice)throw Error("Сначала смени анимацию в уведомлении «"+notice.name+"».");
-   if(!confirm("Очистить место "+(i+1)+" на выключателе? Удалится «"+lib[i].name+"»."))return;
+   if(entry!==lib[i]||$("library").value!==String(i))throw Error("Список изменился. Выбери пресет ещё раз.");
+   if(!confirm("Удалить пресет № "+(i+1)+" «"+entry.name+"» с выключателя? Копии в библиотеке HA останутся."))return;
    await exchange(i,-1,btoa(String.fromCharCode(1,...new Uint8Array(31))));
    await card.wait(()=>lib[i]?.count===0);
-   $("library").value="";buttons();message("Место "+(i+1)+" освобождено")
+   $("library").value="";if(slot()===i)chooseFree();buttons();$("slotStatus").textContent="Пресет «"+entry.name+"» удалён. Место № "+(i+1)+" свободно."
  });
  $("exportOne").onclick=()=>card.run(async()=>{
    const json=JSON.stringify({format:"tx-animation-1",scene:encodeScene()});
@@ -824,7 +939,7 @@ function studio(card,add){
        if(data.length!==86*Math.min(2,entry.count-j))throw Error("Размер кадра не совпал");
        for(let p=0;p<data.length;p+=86)loaded.push({ms:data[p]*50,curve:data[p+1],rgb:all.map(k=>[...data.slice(p+2+k*3,p+5+k*3)])})
      }
-     frames=loaded;idx=0;history=[];resetPalette();chosen=-1;controls();scope(true);dirty=false;$("draft").dataset.dirty="false";$("draft").textContent="Из памяти";
+     frames=loaded;idx=0;history=[];resetPalette();chosen=-1;controls();restoreMix();scope(true);dirty=false;$("draft").dataset.dirty="false";$("draft").textContent="Из памяти";
      $("sceneName").value=entry.name;$("sceneStatus").textContent="Можно изменить и сохранить как копию."; $("slot").value=i;buttons();draw();auto()
    })
  };
@@ -842,7 +957,7 @@ function studio(card,add){
      })):[];
      $("emptyScenes").hidden=lib.length!==16||lib.some(x=>x.count);
      const selected=$("library").value;
-     $("library").replaceChildren(new Option("Мои анимации · "+lib.filter(x=>x.count).length+" из 16",""),...lib.flatMap((x,i)=>x.count?[new Option(x.name,i)]:[]));
+     $("library").replaceChildren(new Option("Мои анимации · "+lib.filter(x=>x.count).length+" из 16",""),...lib.flatMap((x,i)=>x.count?[new Option((i+1)+" · "+x.name,i)]:[]));
      if(selected)$("library").value=selected;
      $("slot").replaceChildren(...lib.map((x,i)=>new Option(x.count?"Заменить · "+x.name:"Новое место "+(i+1),i)));
      if(current&&(card.busy||!wasEmpty||!lib[current]?.count))$("slot").value=current;else $("slot").selectedIndex=Math.max(0,lib.findIndex(x=>!x.count));
@@ -861,13 +976,19 @@ function studio(card,add){
      if(sel.dataset.version!==version){
        sel.dataset.version=version;
        sel.replaceChildren(...options.map((value,j)=>{
-         const item=lib[j-1],o=new Option(j?j+" · "+(item?.name||"Свободно"):"Без эффекта",value);
+         if(value===profileFade)return new Option(value,value);
+         const item=lib[j-1],o=new Option(j?j+" · "+(item?.name||"Свободно"):"Без эффектов",value);
          o.disabled=j>0&&!item?.count;return o
-       }))
+       }));
+       const smooth=Array.from(sel.options).find(o=>o.value===profileFade);
+       if(smooth)sel.insertBefore(smooth,sel.options[1])
      }
      sel.value=entity?.state||"";
      sel.disabled=sel.selectedIndex<0;
-     $("timing"+i).disabled=sel.selectedIndex<1||!lib[sel.selectedIndex-1]?.count;
+     const smooth=sel.value===profileFade;
+     $("fadeHint"+i).hidden=!smooth;
+     $("presetSettings"+i).hidden=smooth;
+     $("timing"+i).disabled=!smooth&&!lib[options.indexOf(sel.value)-1]?.count;
      for(const name of ["hold","fade","intensity"]){
        const k=name+i;
        if(card.shadowRoot.activeElement!==$(k))$(k).value=card.state(k)
@@ -1254,6 +1375,7 @@ function extras(card){
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const clipSizes=()=>state("clips").split(",").slice(0,2).map(Number);
  function validate(b){
+  if(b.transitionLeads!==undefined&&(!Array.isArray(b.transitionLeads)||b.transitionLeads.length!==2||!b.transitionLeads.every((v,i)=>card.id("lead"+i)&&validInt(v,0,5000)&&v%10===0)))fail("Проверь опережение переходов и версию прошивки");
   if(b.relayVolumes!==undefined&&(!Array.isArray(b.relayVolumes)||b.relayVolumes.length!==2||!b.relayVolumes.every((v,i)=>card.id("relayVol"+i)&&validInt(v,-1,100))))fail("Проверь громкость переходов и версию прошивки");
   if(b.relayPulses!==undefined&&(!Array.isArray(b.relayPulses)||b.relayPulses.length!==2||!b.relayPulses.every((v,i)=>card.h.states[card.id("relayPulsePattern"+i)]?.attributes.options.includes(v?.pattern)&&validInt(v.strength,0,100)&&validInt(v.duration,10,120)&&v.duration%5===0)))fail("Проверь вибрацию переходов и версию прошивки");
   if(b.strengths!==undefined&&(!Array.isArray(b.strengths)||b.strengths.length!==strengthKeys.length||!b.strengths.every(v=>validInt(v,0,100))))fail("Проверь уровни вибрации в копии");
@@ -1305,6 +1427,7 @@ function extras(card){
   hint("Сохраняю библиотеку HA…");await refreshSounds();
   for(const id of tracks)media.push({id,data:binary(new Uint8Array(await (await fileOf(id)).arrayBuffer()))});
   const data={format:format,date:new Date().toISOString(),settings,maps,daily,speech,scenes,clips,book:await readUser(bookKey),notices:await readUser(scriptsKey),media};
+  if(card.id("lead0"))data.transitionLeads=[0,1].map(i=>Number(state("lead"+i)));
   if(card.id("relayVol0"))data.relayVolumes=[0,1].map(i=>Number(state("relayVol"+i)));
   if(card.id("relayPulsePattern0"))data.relayPulses=[0,1].map(i=>({pattern:state("relayPulsePattern"+i),strength:Number(state("relayPulseStrength"+i)),duration:Number(state("relayPulseDuration"+i))}));
   if(card.id("strength_relay"))data.strengths=strengthKeys.map(k=>Number(state(k)));
@@ -1349,6 +1472,7 @@ function extras(card){
    if(state("map"+i).slice(9)!==map.slice(9))await svc("paint",{profile:i,pixels:map.slice(9)});
   }
   hint("Применяю параметры…");
+  if(b.transitionLeads)for(const [i,value] of b.transitionLeads.entries())if(Number(state("lead"+i))!==value)await card.send("lead"+i,"set_value",{value});
   if(b.relayVolumes)for(const [i,value] of b.relayVolumes.entries())if(Number(state("relayVol"+i))!==value)await card.send("relayVol"+i,"set_value",{value});
   if(b.relayPulses)for(const [i,v] of b.relayPulses.entries()){
    for(const [field,value] of [["Strength",v.strength],["Duration",v.duration]]){
@@ -1379,6 +1503,7 @@ function extras(card){
   if(b.notices.length)await saveUser(scriptsKey,[...merged.values()]);
   await new Promise(r=>setTimeout(r,700));
   const verify=await collect();
+  if(b.transitionLeads&&b.transitionLeads.some((v,i)=>v!==verify.transitionLeads[i]))fail("Не совпало опережение переходов");
   if(b.relayVolumes&&b.relayVolumes.some((v,i)=>v!==verify.relayVolumes[i]))fail("Не совпала громкость переходов");
   if(b.relayPulses&&b.relayPulses.some((v,i)=>["pattern","strength","duration"].some(k=>v[k]!==verify.relayPulses[i][k])))fail("Не совпала вибрация переходов");
   if(b.strengths&&b.strengths.some((v,i)=>v!==verify.strengths[i]))fail("Не совпали уровни вибрации");
@@ -1578,6 +1703,19 @@ section{padding:15px 22px 20px}
 #gestures #localOnly{margin:12px 0 0}
 #gestures #lastSwipe:empty{display:none}
 #studio .shelf{margin-bottom:10px}
+#studio #panelPresets{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+#studio #library,#studio #mixStyle{width:100%;max-width:100%;min-width:0}
+#studio #moves [data-index="10"]{grid-column:1/-1}
+#mixControls .mixRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;margin:12px 0}
+#mixControls input[type=color]{display:block;width:100%;height:44px;margin-top:6px;cursor:pointer}
+#mixControls #mixBar{height:7px;border-radius:6px;margin-bottom:12px}
+#mixControls .mixActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#mixControls .mixActions button{flex:1}
+#slotStatus:empty{display:none}
+@container(max-width:480px){
+ #studio #panelPresets{grid-template-columns:1fr 1fr}
+ #studio #library{grid-column:1/-1}
+}
 .related{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
 #nightSides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #nightSides button{min-height:40px;padding:5px}
@@ -1665,12 +1803,13 @@ section{padding:15px 22px 20px}
  </div></div></section>
  <section id="studio" hidden>
 <div class="line"><h3 style="margin:0">Мои анимации</h3><span id="draft"></span></div>
-<div class="shelf row"><select id="library" aria-label="Сохранённые анимации" class="grow"></select><button id="openScene">Открыть</button></div>
+<div class="shelf row" id="panelPresets"><select id="library" aria-label="Сохранённые анимации" class="grow"></select><button id="openScene">Открыть</button><button id="removeSlot" class="outline">Удалить</button></div>
+<div class="hint" role="status" id="slotStatus"></div>
 <details id="archive" class="box">
 <summary>Копии, импорт и экспорт</summary>
 <p class="hint">В выключателе 16 мест. Библиотека хранится отдельно в твоём профиле HA. Чтобы изменить имя или сделать копию, открой анимацию, измени название и выбери, куда сохранить.</p>
 <div class="row shelf"><select id="book" class="grow" aria-label="Библиотека HA"></select><button id="loadBook">Открыть</button></div>
-<div class="bookTools"><button id="toBook">В библиотеку</button><button id="duplicate">Создать копию</button><button id="exportOne">Скачать JSON</button><button id="importOne">Из файла</button><button id="removeBook">Удалить из HA</button><button id="removeSlot">Очистить место</button></div>
+<div class="bookTools"><button id="toBook">В библиотеку</button><button id="duplicate">Создать копию</button><button id="exportOne">Скачать JSON</button><button id="importOne">Из файла</button><button id="removeBook">Удалить из HA</button></div>
 <input id="jsonFile" hidden type="file" accept=".json,application/json">
 <div class="hint" role="status" id="bookMsg"></div></details>
 <div class="grid studioGrid">
@@ -1689,9 +1828,21 @@ ${slider("durationFrame","До следующего кадра",100,10000,50)}
 <button id="blank" class="outline wide">Начать с чистого кадра</button></div>
 </div>
 <div class="panelTools"><div id="mini" aria-hidden="true"></div>
-<div id="motions"><h3>Шаблон движения</h3><div id="moves"></div><div hidden><select id="template"><option value="">Выбери шаблон</option><option>Полярное сияние</option><option>Комета</option><option>Закат</option><option>Морской прилив</option><option>Чистый кадр</option><option>Озеро</option><option>Метеор</option><option>Дыхание</option><option>Радуга</option><option>Две волны</option></select></div></div>
+<div id="motions"><h3>Шаблон движения</h3><div id="moves"></div><div hidden><select id="template"><option value="">Выбери шаблон</option><option>Полярное сияние</option><option>Комета</option><option>Закат</option><option>Морской прилив</option><option>Чистый кадр</option><option>Озеро</option><option>Метеор</option><option>Дыхание</option><option>Радуга</option><option>Две волны</option><option>Два цвета</option></select></div></div>
 <div class="box toolsBox">
-<div class="line"><strong>Цвета анимации</strong><button id="revertColors" class="outline compact">Сбросить</button></div>
+<div id="mixControls" hidden>
+<label>Как меняется цвет<select id="mixStyle">
+<option value="flight">Метеор за один оборот</option>
+<option value="point">Метеор на каждой точке</option>
+<option value="ring">Весь контур</option></select></label>
+<div class="mixRow"><label>Начало<input type="color" id="mixFrom" value="#ff922e"></label>
+<button id="mixSwap" class="outline" aria-label="Поменять цвета местами">⇄</button>
+<label>Конец<input type="color" id="mixTo" value="#ffd679"></label></div>
+<div id="mixBar"></div>
+<div class="hint">Взять цвета подсветки</div>
+<div class="mixActions"><button id="mixOn" class="outline compact">Для включения</button><button id="mixOff" class="outline compact">Для выключения</button></div>
+<div id="mixNote" class="hint"></div></div>
+<div id="standardColors"><div class="line"><strong>Цвета анимации</strong><button id="revertColors" class="outline compact">Сбросить</button></div>
 <div id="allColors">
 <div class="line" style="margin-top:10px"><label for="toneMode">Режим</label><select id="toneMode"><option>Один цвет</option><option>Градиент</option><option>Все оттенки</option></select></div>
 <div id="colorTools">
@@ -1701,7 +1852,7 @@ ${slider("durationFrame","До следующего кадра",100,10000,50)}
 <div class="palette" id="quickColors"></div>
 </div>
 <div id="hueTools" hidden>${slider("hue","Сдвиг оттенка", -180,180,1)}</div>
-<div class="hint" id="paletteHelp"></div>
+<div class="hint" id="paletteHelp"></div></div>
 
 </div>
 
@@ -1729,7 +1880,7 @@ ${toggle("audio","Звук при касании")}${toggle("remote","Звук �
 <p class="hint">Эти значения действуют для переходов без своих настроек. Ночью действует ограничение из раздела «День и ночь».</p>
 ${slider("volume","Общая громкость")}${strengthControl("relay")}${slider("duration","Длительность",10,120,5)}
 <button class="wide outline" id="buzz">Проверить общую вибрацию</button></details></div>
-<p class="hint" id="emptyScenes" hidden>Пока нет анимаций. Открой студию ниже, выбери шаблон и сохрани его на выключателе.</p>
+<p class="hint" id="emptyScenes" hidden>Чтобы добавить свои анимации, открой студию ниже и сохрани шаблон на выключателе.</p>
 <div class="directionTabs">${[1,0].map(i=>`<button class="outline" aria-pressed="${!!i}" id="dir${i}">${i?"При включении":"При выключении"}</button>`).join("")}</div>
 <div class="grid directions">${[1,0].map(i=>`<div class="box" id="direction${i}" data-current="${!!i}">
 <h3>${i?"При включении":"При выключении"}</h3>
@@ -1759,7 +1910,7 @@ ${slider("volume","Общая громкость")}${strengthControl("relay")}${
 <p id="relayPulseHint${i}" class="hint"></p>
 <button type="button" class="outline wide" id="relayPulseTest${i}">Проверить только вибрацию</button></div>
 <div class="bar"></div>${transitionFields(i,"Подсветка")}</div>`).join("")}</div>
-<p class="hint gap">Время возврата прибавляется к длительности. При 0 с профиль вернётся сразу. После анимации вернётся обычная подсветка.</p>
+<p class="hint gap">Чем больше опережение, тем раньше проявится основная подсветка. При 0 мс возврат начнётся после анимации.</p>
 <button id="goStudio" class="outline wide">Открыть студию анимаций</button>
 
 </section>
@@ -2221,6 +2372,8 @@ for(const i of [0,1])for(const field of ["Pattern","Strength","Duration"]){
  keysByName["TX Relay "+(i?"On":"Off")+" "+field]=k
 }
 for(const i of [0,1]){
+ ids["lead"+i]="number.tx_lead_"+(i?"on":"off");
+ keysByName["TX Lead "+(i?"On":"Off")]="lead"+i;
  ids["relayVol"+i]="number.tx_relay_"+(i?"on":"off")+"_volume";
  keysByName["TX Relay "+(i?"On":"Off")+" Volume"]="relayVol"+i
 }
@@ -2259,7 +2412,7 @@ function inventory(entries,devices,services,areas){
   const suffix="_"+n.short+"_tx_scene";
   const match=Object.keys(services.esphome||{}).filter(k=>k.endsWith(suffix));
   if(match.length===1)n.base=match[0].slice(0,-5);
-  n.complete=Object.keys(ids).every(k=>k.startsWith("relayVol")||k.startsWith("relayPulse")||k==="noticeAudio"||k.startsWith("strength_")||k==="nightLeds"||gestureAnimationKeys.has(k)||k.startsWith("haptic_")||k.startsWith("gesture")||/^tone[2-6]$/.test(k)||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
+  n.complete=Object.keys(ids).every(k=>k.startsWith("lead")||k.startsWith("relayVol")||k.startsWith("relayPulse")||k==="noticeAudio"||k.startsWith("strength_")||k==="nightLeds"||gestureAnimationKeys.has(k)||k.startsWith("haptic_")||k.startsWith("gesture")||/^tone[2-6]$/.test(k)||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
   n.actions=n.base&&["scene","clip","paint","daily","notice","read_clip"].every(k=>services.esphome[n.base+k]);
   list.push(n)
  }
