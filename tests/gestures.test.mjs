@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const source=readFileSync("dist/tx-ultimate-card.js","utf8");
 const ctx=vm.createContext({HTMLElement:class{},window:{},Option:class{constructor(label,value){this.value=value}},customElements:{get(){},define(){}}});
-vm.runInContext(source.replace("function inventory(","globalThis.g={inventory,ids,keysByName,swipeAutomation,setupSwipes};function inventory("),ctx);
+vm.runInContext(source.replace("function inventory(","globalThis.g={noticeSteps,gestureFields,gestureSlots,transitionFields,inventory,ids,keysByName,swipeAutomation,setupSwipes};function inventory("),ctx);
 const {swipeAutomation,setupSwipes,inventory,ids,keysByName}=ctx.g;
 test("independent directions, repeated state changes, step size, scenes and scripts",()=>{
  for(const [kind,step] of [["down",-15],["up",15],["scene",null],["script",null],["custom",null]]){
@@ -135,8 +135,66 @@ test("each gesture has a separate vibration setting and only explicit preview ru
  assert.equal(calls.length,1);
  assert.equal(calls[0][1],"tx_haptic");
  assert.equal(calls[0][2].pattern,4);
+ entities.strength_hold="number.strength_hold";
+ h.services.esphome.tx_haptic_pwm={};
+ selected.strength_hold="63";
+ card.drawSwipes();
+ assert.equal(calls.length,1);
+ await $("feelhold").onclick();
+ assert.equal(calls[1][1],"tx_haptic_pwm");
+ assert.equal(calls[1][2].strength,63);
+ selected.strength_hold="0";
+ card.drawSwipes();
+ assert.ok($("feelhold").disabled);
+ await $("feelhold").onclick();
+ assert.equal(calls.length,2);
  $("buzzOnhold").checked=false;
  await $("buzzOnhold").onchange();
  assert.equal(selected.haptic_hold,"p0");
  assert.equal(selected.haptic_right,"p5");
+});
+
+test("studio settings use five independent gesture slots and two relay slots",()=>{
+ const {gestureFields,gestureSlots,transitionFields}=ctx.g;
+ const html=gestureFields()+transitionFields(0,"Off")+transitionFields(1,"On");
+ assert.deepEqual({...gestureSlots},{tap:2,left:3,right:4,double_tap:5,hold:6});
+ for(let i=0;i<7;i++){
+  for(const key of ["transition","hold","fade","intensity","test_transition"])
+   assert.equal(html.split('id="'+key+i+'"').length,2);
+ }
+ for(const [index,name] of ["Tap","Left","Right","Double","Hold"].entries()){
+  for(const field of ["Transition","Hold","Fade","Intensity"])
+   assert.equal(keysByName["TX Gesture "+name+" "+field],field.toLowerCase()+(index+2));
+ }
+});
+
+test("notification vibration is independent, with no second pulse or empty stop command",()=>{
+ const n={kind:2,color:0,seconds:5,scene:0,buzz:true,chime:"4"};
+ const legacy=ctx.g.noticeSteps("panel_",n);
+ assert.equal(legacy.length,1);
+ assert.equal(legacy[0].data.buzz,true);
+ for(let pattern=1;pattern<=9;pattern++){
+  const vibration={pattern,strength:50+pattern};
+  const steps=ctx.g.noticeSteps("panel_",{...n,vibration});
+  assert.equal(steps.length,2);
+  assert.equal(steps[0].data.buzz,false);
+  assert.equal(steps[1].action,"esphome.panel_haptic_pwm");
+  assert.deepEqual(steps[1].data,vibration);
+  const only=ctx.g.noticeSteps("panel_",{...n,kind:0,chime:"0",vibration});
+  assert.equal(only.length,1);
+  assert.equal(only[0].action,"esphome.panel_haptic_pwm");
+ }
+});
+test("notice gain never changes main player volume or duplicates a tone",()=>{
+ const n={kind:1,color:12,seconds:4,scene:0,buzz:false,chime:"5"};
+ assert.equal(ctx.g.noticeSteps("panel_",n)[0].data.tone,5);
+ for(const chime of ["speech","file","5"]){
+  const steps=ctx.g.noticeSteps("panel_",{...n,chime,level:45});
+  assert.equal(steps.length,2);
+  assert.equal(steps[0].data.tone,0);
+  assert.equal(steps[1].action,"esphome.panel_notice_sound");
+  assert.equal(steps[1].data.level,45);
+  assert.equal(steps[1].data.tone,chime==="5"?5:0);
+  assert.equal(ctx.g.noticeSteps("panel_",{...n,chime,level:0})[0].data.tone,0);
+ }
 });

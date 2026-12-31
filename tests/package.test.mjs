@@ -8,7 +8,7 @@ const source = readFileSync("dist/"+meta.filename,"utf8");
 test("HACS downloads exactly one dashboard module",()=>{
   assert.equal(meta.filename,"tx-ultimate-card.js");
   assert.deepEqual(readdirSync("dist"),[meta.filename]);
-  assert.match(source,/const cardVersion="\d+\.\d+\.\d+";/);
+  assert.match(source,/const cardVersion="\d+\.\d+\.\d+(?:-test\.\d+)?";/);
 });
 test("reload registers a single card without a second definition",()=>{
   const registry=new Map();

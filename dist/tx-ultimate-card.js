@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 BrainDeLook
 (()=>{
-const cardVersion="17.3.1";
+const cardVersion="17.4.0";
 const tag="tx-ultimate-card";
 if(customElements.get(tag))return;
 const abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const sides=[[20,21,22,23,24,25,26],[27,0,1,2,3,4,5],[12,11,10,9,8,7,6],[19,18,17,16,15,14,13]];
 const names=["Верх","Справа","Низ","Слева"], all=Array.from({length:28},(_,i)=>i);
-const ids={haptic_tap:"select.haptic_tap",haptic_double_tap:"select.haptic_double_tap",haptic_hold:"select.haptic_hold",haptic_left:"select.haptic_left",haptic_right:"select.haptic_right",double_tap:"switch.double_tap",hold:"switch.hold",extraEvent:"event.extra_gestures",doubleWindow:"number.double_window",holdDuration:"number.hold_duration",tap:"switch.detached_touch",tapEvent:"event.tap_panel",left:"switch.swipe_left",right:"switch.swipe_right",swipeEvent:"event.swipe_panel",daily:"sensor.tx_daily",health:"sensor.tx_health",audioReply:"sensor.tx_audio_reply",editBank:"select.profil_dlia_nastroiki_zon",editZone:"select.zona_podsvetki",tone0:"select.tx_tone_off",tone1:"select.tx_tone_on",dirC:"sensor.tx_studio_c",dirD:"sensor.tx_studio_d",speech:"media_player.tx_speech",heap:"sensor.tx_heap",transition0:"select.tx_transition_off",hold0:"number.tx_hold_off",fade0:"number.tx_fade_off",intensity0:"number.tx_intensity_off",test_transition0:"button.tx_test_transition_off",transition1:"select.tx_transition_on",hold1:"number.tx_hold_on",fade1:"number.tx_fade_on",intensity1:"number.tx_intensity_on",test_transition1:"button.tx_test_transition_on",dirA:"sensor.tx_studio_a",dirB:"sensor.tx_studio_b",reply:"sensor.tx_studio_reply",speed0:"number.tx_speed_off",speed1:"number.tx_speed_on",clips:"sensor.tx_clip_info",preview0:"button.tx_preview_off",preview1:"button.tx_preview_on",relay:"light.svet",off:"light.podsvetka_pri_vykliuchennom_svete",on:"light.podsvetka_pri_vkliuchennom_svete",map0:"sensor.tx_map_off",map1:"sensor.tx_map_on",stats:"sensor.tx_touch_stats",fx0:"select.effekt_pri_vykliuchennom_svete",fx1:"select.effekt_pri_vkliuchennom_svete",audio:"switch.zvuk_kasaniia",remote:"switch.zvuk_pri_upravlenii_iz_ha",motor:"switch.vibratsiia_pri_kasanii",volume:"number.gromkost_signala",duration:"number.dlitelnost_vibratsii",beep:"button.proverit_zvuk",buzz:"button.proverit_vibratsiiu"};
+const ids={noticeAudio:"media_player.tx_notice_audio",nightLeds:"sensor.tx_night_leds",gestureClips:"sensor.tx_gesture_clips",gestureSound2:"switch.gesturesound2",tone2:"select.tone2",gestureLevel2:"number.gesturelevel2",gestureSound3:"switch.gesturesound3",tone3:"select.tone3",gestureLevel3:"number.gesturelevel3",gestureSound4:"switch.gesturesound4",tone4:"select.tone4",gestureLevel4:"number.gesturelevel4",gestureSound5:"switch.gesturesound5",tone5:"select.tone5",gestureLevel5:"number.gesturelevel5",gestureSound6:"switch.gesturesound6",tone6:"select.tone6",gestureLevel6:"number.gesturelevel6",haptic_tap:"select.haptic_tap",haptic_double_tap:"select.haptic_double_tap",haptic_hold:"select.haptic_hold",haptic_left:"select.haptic_left",haptic_right:"select.haptic_right",double_tap:"switch.double_tap",hold:"switch.hold",extraEvent:"event.extra_gestures",doubleWindow:"number.double_window",holdDuration:"number.hold_duration",tap:"switch.detached_touch",tapEvent:"event.tap_panel",left:"switch.swipe_left",right:"switch.swipe_right",swipeEvent:"event.swipe_panel",daily:"sensor.tx_daily",health:"sensor.tx_health",audioReply:"sensor.tx_audio_reply",editBank:"select.profil_dlia_nastroiki_zon",editZone:"select.zona_podsvetki",tone0:"select.tx_tone_off",tone1:"select.tx_tone_on",dirC:"sensor.tx_studio_c",dirD:"sensor.tx_studio_d",speech:"media_player.tx_speech",heap:"sensor.tx_heap",transition0:"select.tx_transition_off",hold0:"number.tx_hold_off",fade0:"number.tx_fade_off",intensity0:"number.tx_intensity_off",test_transition0:"button.tx_test_transition_off",transition1:"select.tx_transition_on",hold1:"number.tx_hold_on",fade1:"number.tx_fade_on",intensity1:"number.tx_intensity_on",test_transition1:"button.tx_test_transition_on",dirA:"sensor.tx_studio_a",dirB:"sensor.tx_studio_b",reply:"sensor.tx_studio_reply",speed0:"number.tx_speed_off",speed1:"number.tx_speed_on",clips:"sensor.tx_clip_info",preview0:"button.tx_preview_off",preview1:"button.tx_preview_on",relay:"light.svet",off:"light.podsvetka_pri_vykliuchennom_svete",on:"light.podsvetka_pri_vkliuchennom_svete",map0:"sensor.tx_map_off",map1:"sensor.tx_map_on",stats:"sensor.tx_touch_stats",fx0:"select.effekt_pri_vykliuchennom_svete",fx1:"select.effekt_pri_vkliuchennom_svete",audio:"switch.zvuk_kasaniia",remote:"switch.zvuk_pri_upravlenii_iz_ha",motor:"switch.vibratsiia_pri_kasanii",volume:"number.gromkost_signala",duration:"number.dlitelnost_vibratsii",beep:"button.proverit_zvuk",buzz:"button.proverit_vibratsiiu"};
 const hex=rgb=>"#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("");
 const unpack=s=>{let n=[...s].reduce((v,c)=>v*64+abc.indexOf(c),0);return n?{rgb:[n>>16&255,n>>8&255,n&255],v:n>>>24,on:n>=3*2**32}:null};
 const pack=p=>{let n=p?(((2+Number(p.on))*256+p.v)*256+p.rgb[0])*65536+p.rgb[1]*256+p.rgb[2]:0;return [30,24,18,12,6,0].map(k=>abc[Math.floor(n/2**k)%64]).join("")};
@@ -18,9 +18,9 @@ const css=`
 
 :host{display:block;color-scheme:dark;font:14px/1.45 var(--ha-font-family-body,system-ui,sans-serif);--a:#9de8d7;--dim:#a2afbf}
 *{box-sizing:border-box}ha-card{display:block;max-width:940px;margin:12px auto;background:#111720;color:#eff4fa;border:1px solid #ffffff15;border-radius:25px;overflow:hidden;container-type:inline-size}
-header,nav,.row,.line,.tools,.group{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{padding:21px 24px 18px}h2,h3,p{margin:0}h2{font-size:21px;font-weight:650;letter-spacing:-.6px}h3{font-size:16px;margin-bottom:12px}small,.hint{color:var(--dim);font-size:12px}.eyebrow{letter-spacing:1.9px;font-size:10px;font-weight:700;color:var(--a)}
+header,.row,.line,.tools,.group{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{padding:21px 24px 18px}h2,h3,p{margin:0}h2{font-size:21px;font-weight:650;letter-spacing:-.6px}h3{font-size:16px;margin-bottom:12px}small,.hint{color:var(--dim);font-size:12px}.eyebrow{letter-spacing:1.9px;font-size:10px;font-weight:700;color:var(--a)}
 button,select,input{font:inherit;color:inherit;min-width:0}button,select{background:#242d3a;border:1px solid #ffffff09;border-radius:12px;padding:10px 13px;cursor:pointer;font-weight:550;transition:background .15s}button:hover{background:#344256}button:active{transform:scale(.97)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}button:disabled,fieldset:disabled{opacity:.5;cursor:default}ha-icon{--mdc-icon-size:19px;vertical-align:middle}#relay{border-radius:24px;padding:10px 17px}#relay.active,.primary{background:var(--a);color:#08241f}.primary:hover{background:#c5f8ee}
-nav{padding:0 24px;gap:24px;border-bottom:1px solid #ffffff14}nav button{background:none!important;color:var(--dim);border:none;border-radius:0;border-bottom:3px solid transparent;padding:12px 0;white-space:nowrap}nav .active{color:var(--a);border-color:var(--a)}
+
 fieldset{padding:0;margin:0;border:none;min-width:0}section{padding:22px 24px} [hidden]{display:none!important}.group{background:#0b1017;border-radius:14px;padding:4px;gap:4px}.group button{background:none;color:#b1bfce;flex:1;padding:10px 5px;border:none;font-size:13px}.group .active,.tools .active{background:#303e4d;color:white;box-shadow:0 1px 5px #0003}.group button.live:before{content:"";display:inline-block;background:var(--a);height:7px;width:7px;border-radius:50%;margin-right:7px;vertical-align:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}.box{padding:18px;background:#19212d;border:1px solid #ffffff0b;border-radius:18px;min-width:0}.map{margin:auto;position:relative;width:min(100%,372px);aspect-ratio:1;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);background:radial-gradient(ellipse at 38% 12%,#354353,#232c37 80%);box-shadow:inset 0 1px 2px #ffffff42,0 12px 26px #0004;border-radius:9%;isolation:isolate}
 .map:before{content:"";position:absolute;inset:10%;border-radius:8%;border:1px solid #ffffff19;box-shadow:0 6px 12px #080f1666,inset 0 1px #ffffff20;background:linear-gradient(142deg,#333e4c,#1b2430);z-index:-1}
@@ -30,15 +30,14 @@ fieldset{padding:0;margin:0;border:none;min-width:0}section{padding:22px 24px} [
 input[type=color]{height:40px;width:54px;padding:0;border:none;background:none;cursor:pointer}input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}
 input[type=range]{width:100%;margin:3px 0;accent-color:var(--a);cursor:pointer;height:29px}input[type=checkbox]{appearance:none;width:42px;height:24px;background:#425062;border-radius:30px;cursor:pointer;flex:none}input[type=checkbox]:checked{background:var(--a)}input[type=checkbox]:before{display:block;content:"";background:white;border-radius:50%;width:18px;height:18px;margin:3px;transition:transform .18s}input[type=checkbox]:checked:before{background:#12362f;transform:translateX(18px)}
 output{font-variant-numeric:tabular-nums;color:var(--a)}.grow{flex:1}.bar{height:1px;background:#ffffff16;margin:16px 0}.compact{padding:8px 10px;font-size:13px}.outline{background:transparent;border-color:#ffffff30}.wide{width:100%;margin-top:12px}footer{padding:12px 24px;color:var(--dim);font-size:12px;border-top:1px solid #ffffff10}#msg{color:var(--a)}#msg.error{color:#ffb29f}a{color:var(--a)}.hint{margin-top:8px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.stats b{font-size:24px;display:block;color:var(--a)}.tools button:first-child{color:#eee}#selected{text-align:center}.info{line-height:1.7}.info p{margin:10px 0}
-@container(max-width:680px){.grid{grid-template-columns:1fr;gap:12px;margin-top:14px}section{padding:14px}.map{max-width:322px}header{padding:14px}h2{font-size:18px}nav{gap:0;justify-content:space-between;padding:0 15px}nav button{font-size:13px}.box{padding:14px}#relay{padding:8px 12px}.tools{margin-top:12px}.tools button{padding:8px}.led span{font-size:10px}footer{padding:12px 14px}.group button{font-size:12px}}
-@container(max-width:340px){.led span{font-size:9px}.tools button{padding:6px}.row{gap:5px}h2{font-size:16px}.center b{font-size:15px}nav button{font-size:12px}}
-#studio select,#effect{max-width:55%;font-size:13px;padding:8px}#studio #slot{max-width:100%;width:100%}.shelf{margin:14px 0}.edits{margin:9px 0;gap:6px}.edits button{flex:1;padding:9px 2px;font-size:12px}#studio button{font-size:13px}#sceneName{background:#101721;color:inherit;padding:12px;border:1px solid #ffffff24;border-radius:10px}#timeline{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:6px 0}#timeline button{position:relative;padding:14px 0 5px;background:#0f151e;border-radius:7px;overflow:hidden}#timeline button:before{content:"";position:absolute;inset:0 0 auto;height:9px;background:var(--strip)}#timeline button.active{outline:2px solid var(--a);color:var(--a)}#saveScene{background:var(--a);color:#0d2421}#sceneStatus,#draft{color:var(--a)}#studio .line button{padding:9px}#studio .led{padding:0}#studio .hint{overflow-wrap:anywhere}@container(max-width:420px){nav button{font-size:12px}nav{padding:0 10px}#studio .line{gap:4px;font-size:13px}#studio .line button{padding:8px 6px}#studio .edits button{font-size:11px}}
-#transitions h3{margin:0}#transitions select{max-width:62%;font-size:13px;padding:8px}#transitions .tag{font-size:12px;color:var(--a);white-space:nowrap}#transitions fieldset:disabled{opacity:.52}#transitions .track{border-radius:8px;background:var(--a);height:5px;margin:12px 0;overflow:hidden}#transitions .track span{display:block;height:100%;margin-left:auto;background:linear-gradient(90deg,var(--a),#283240)}
-@container(max-width:520px){nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:0 6px}nav button{grid-column:span 2;padding:9px 0}nav button:nth-child(n+4){grid-column:span 3}#transitions .line{font-size:13px}}
+@container(max-width:680px){.grid{grid-template-columns:1fr;gap:12px;margin-top:14px}section{padding:14px}.map{max-width:322px}header{padding:14px}h2{font-size:18px}.box{padding:14px}#relay{padding:8px 12px}.tools{margin-top:12px}.tools button{padding:8px}.led span{font-size:10px}footer{padding:12px 14px}.group button{font-size:12px}}
+@container(max-width:340px){.led span{font-size:9px}.tools button{padding:6px}.row{gap:5px}h2{font-size:16px}.center b{font-size:15px}}
+#studio select,#effect{max-width:55%;font-size:13px;padding:8px}#studio #slot{max-width:100%;width:100%}.shelf{margin:14px 0}.edits{margin:9px 0;gap:6px}.edits button{flex:1;padding:9px 2px;font-size:12px}#studio button{font-size:13px}#sceneName{background:#101721;color:inherit;padding:12px;border:1px solid #ffffff24;border-radius:10px}#timeline{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:6px 0}#timeline button{position:relative;padding:14px 0 5px;background:#0f151e;border-radius:7px;overflow:hidden}#timeline button:before{content:"";position:absolute;inset:0 0 auto;height:9px;background:var(--strip)}#timeline button.active{outline:2px solid var(--a);color:var(--a)}#saveScene{background:var(--a);color:#0d2421}#sceneStatus,#draft{color:var(--a)}#studio .line button{padding:9px}#studio .led{padding:0}#studio .hint{overflow-wrap:anywhere}@container(max-width:420px){#studio .line{gap:4px;font-size:13px}#studio .line button{padding:8px 6px}#studio .edits button{font-size:11px}}
+#transitions h3{margin:0}#transitions select{max-width:62%;font-size:13px;padding:8px}#transitions .tag{font-size:12px;color:var(--a);white-space:nowrap}#transitions fieldset:disabled{opacity:.52}:is(#transitions,.gestureLight) .track{border-radius:8px;background:var(--a);height:5px;margin:12px 0;overflow:hidden}:is(#transitions,.gestureLight) .track span{display:block;height:100%;margin-left:auto;background:linear-gradient(90deg,var(--a),#283240)}
+@container(max-width:520px){#transitions .line{font-size:13px}}
 
 ha-card{max-width:980px;--dim:#b1bfce}
-nav{gap:20px;justify-content:space-between}
-nav button{min-height:44px}
+
 button,input[type=range],summary{touch-action:manipulation}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:3px}
 summary{cursor:pointer;font-weight:600}
@@ -75,8 +74,8 @@ summary{cursor:pointer;font-weight:600}
 #studio .toolsBox .hint{margin-top:4px}
 #studio .center button{min-height:38px}
 @container(min-width:681px){.studioGrid{grid-template-columns: .94fr 1.06fr;align-items:start}.stage{position:sticky;top:10px}}
-@container(max-width:680px){#studio .fields{grid-template-columns:1fr;gap:8px}#studio .stage .map{max-width:260px}#studio .toolsEdit{margin:10px auto 0}#studio .toolsBox{padding:12px}#studio #moves button{font-size:12px}#studio #motions h3{margin-bottom:8px}nav{gap:0}#studio .shelf{margin-bottom:0}}
-@container(min-width:521px) and (max-width:630px){nav button{font-size:12px}}
+@container(max-width:680px){#studio .fields{grid-template-columns:1fr;gap:8px}#studio .stage .map{max-width:260px}#studio .toolsEdit{margin:10px auto 0}#studio .toolsBox{padding:12px}#studio #moves button{font-size:12px}#studio #motions h3{margin-bottom:8px}#studio .shelf{margin-bottom:0}}
+
 @container(max-width:380px){#studio .line button{padding:8px 5px}#studio .toolsBox .line{font-size:12px}#studio #moves button{padding:10px 1px}}
 #mini{display:none}
 @container(max-width:680px){
@@ -97,8 +96,57 @@ summary{cursor:pointer;font-weight:600}
 const directions=["left","right"];
 const gestures=["tap","double_tap","hold",...directions];
 const directionName={tap:"Обычное касание",double_tap:"Двойное касание",hold:"Удержание",left:"Свайп влево",right:"Свайп вправо"};
+const gestureSlots={tap:2,left:3,right:4,double_tap:5,hold:6};
+const transitionSlots=[0,1,...Object.values(gestureSlots)];
+function transitionFields(i,title){
+ return `<div class="line"><b>${title}</b><span class="tag" id="total${i}"></span></div>
+<label class="${i<2?"line":""}">Пресет<select id="transition${i}" aria-label="Пресет · ${title}"></select></label>
+<fieldset id="timing${i}">
+${slider("hold"+i,"Длительность",100,15000,100)}
+${slider("fade"+i,"Плавный возврат",0,5000,50)}
+<div class="track"><span id="blend${i}"></span></div>
+${slider("intensity"+i,"Яркость эффекта",1,100,1)}
+<button type="button" class="outline wide" id="test_transition${i}">Проверить только подсветку</button>
+</fieldset>`
+}
+function soundFields(i){
+ return `<details class="response" id="gestureAudio${i}" hidden>
+  <summary>${icon("volume-high")} Звук <small id="soundSummary${i}"></small>${icon("chevron-down")}</summary>
+  ${toggle("gestureSound"+i,"Звук жеста")}
+  <div id="soundOptions${i}">
+   <label>Сигнал<select id="gestureTone${i}"></select></label>
+   ${slider("gestureLevel"+i,"Громкость")}
+   <button type="button" class="outline wide" id="hearGesture${i}">Прослушать на выключателе</button>
+   <div id="customBox${i}">
+    <input type="file" id="file${i}" accept="audio/*" hidden>
+    <div class="line"><button class="outline" id="loadSound${i}">Загрузить свой звук</button>
+    <button class="outline" id="removeSound${i}" hidden>Удалить</button></div>
+    <div class="hint" id="clipLength${i}"></div>
+    <div class="hint" role="status" id="progress${i}"></div>
+   </div>
+  </div>
+  <div class="hint" id="soundNote${i}"></div>
+ </details>`
+}
+const strengthKeys=["relay",...gestures,"notice"].map(key=>"strength_"+key);
+const strengthControl=key=>`<div id="powerBox_${key}" hidden>
+ ${slider("strength_"+key,"Сила вибрации")}
+ <p class="hint" id="powerNote_${key}"></p>
+</div>`;
 const hapticDefaults={tap:2,double_tap:3,hold:4,left:6,right:5};
-const pulseHints=["","Длительность из раздела «Звук»","Короткий удар","Два коротких удара","Один длинный удар","Короткий, затем длинный","Длинный, затем короткий","Три коротких удара","Длинный удар и два коротких с паузой","Три импульса от короткого к длинному","Как у обычного реле"];
+const noticePatterns=["Стандартная","Щелчок","Двойной импульс","Длинный импульс","Нарастание","Затухание","Тройной импульс","Сердцебиение","Ступени"];
+function noticeSteps(base,n){
+ const {kind,color,seconds,scene,buzz,vibration}=n;
+ const scoped=n.level!==undefined&&n.chime!=="0";
+ const tone=scoped?0:Number(n.chime)||0,steps=[];
+ const common=buzz&&!vibration;
+ if(kind||tone||common)steps.push({action:"esphome."+base+"notice",data:{kind,color,seconds,scene,tone,buzz:common}});
+ if(scoped&&n.level>0)steps.push({action:"esphome."+base+"notice_sound",data:{tone:Number(n.chime)||0,level:n.level}});
+ if(buzz&&vibration)steps.push({action:"esphome."+base+"haptic_pwm",data:vibration});
+ return steps
+}
+const pulseHints=["","Длительность из общих настроек переходов","Короткий удар","Два коротких удара","Один длинный удар","Короткий, затем длинный","Длинный, затем короткий","Три коротких удара","Длинный удар и два коротких с паузой","Три импульса от короткого к длинному","Как у обычного реле"];
+const motorHint=index=>({5:"Плавно усиливается до выбранной силы",6:"Плавно ослабевает от выбранной силы",8:"Основной удар и два слабее",9:"Три удара с растущей силой"}[index]||pulseHints[index]||"Выключена");
 const gestureIcons={tap:"gesture-tap",double_tap:"gesture-double-tap",hold:"gesture-tap-hold",left:"gesture-swipe-left",right:"gesture-swipe-right"};
 const timing={double_tap:["doubleWindow","Пауза между касаниями",200,500],hold:["holdDuration","Длительность удержания",400,2000]};
 const gestureFields=()=>`<section id="gestures" hidden>
@@ -108,7 +156,7 @@ const gestureFields=()=>`<section id="gestures" hidden>
 #gestures summary::-webkit-details-marker{display:none}
 #gestures summary>span{display:grid;flex:1;min-width:0;gap:2px;overflow-wrap:anywhere}
 #gestures summary>ha-icon:first-child{color:var(--a)}
-#gestures details[open] summary>ha-icon:last-child{transform:rotate(180deg)}
+#gestures details[open]>summary>ha-icon:last-child{transform:rotate(180deg)}
 #gestures .gestureBody{padding:12px 14px 16px;border-top:1px solid #ffffff20}
 #gestures .gestureBody label:not(.line){display:grid;gap:5px;margin:12px 0}
 #gestures .gestureBody select{width:100%;min-width:0;text-overflow:ellipsis}
@@ -119,29 +167,19 @@ const gestureFields=()=>`<section id="gestures" hidden>
 <div class="box">
  <h3 id="gestureMode">Управление реле</h3>
  <div class="hint" id="gestureStatus"></div>
- <button class="outline wide gap" id="localOnly" hidden>Вернуть все касания на реле</button>
+ <button class="outline wide gap" id="localOnly" hidden>Вернуть все касания на реле</button><div class="hint" id="localHint" hidden>Все жесты отключатся. Созданные автоматизации останутся в HA.</div>
  <div class="hint" id="lastSwipe"></div>
 </div>
 <div id="gestureControls"><div id="gestureActions">
 ${gestures.map(dir=>`<details class="box gestureRow" name="touch-menu" id="gestureBox${dir}">
  <summary>${icon(gestureIcons[dir])}<span><b>${directionName[dir]}</b><span class="hint" id="summary${dir}"></span></span>${icon("chevron-down")}</summary>
  <div class="gestureBody" id="${dir==="tap"?"tapControls":"controls"+dir}">
- ${toggle(dir,dir==="tap"?"Касание без реле":"Отправлять в HA")}
+ ${toggle(dir,dir==="tap"?"Касание без реле":"Включить жест")}
  <p class="hint" id="explain${dir}"></p>
  ${timing[dir]?`<div id="timing${dir}">${slider(...timing[dir],50)}</div>`:""}
- <div id="buzzBox${dir}" hidden>
-  <div class="bar"></div>
-  ${toggle("buzzOn"+dir,"Вибрация жеста")}
-  <div id="buzzSetup${dir}">
-   <label>Рисунок вибрации<select id="pulse${dir}"></select></label>
-   <button class="outline wide" id="feel${dir}">Попробовать вибрацию</button>
-  </div>
-  <p class="hint" id="pulseHint${dir}"></p>
-  <div class="bar"></div>
- </div>
  <div id="form${dir}">
- <label>Действие<select class="wide" id="kind${dir}">
- <option value="event">Только событие HA</option>
+ <label>Что сделать при жесте<select class="wide" id="kind${dir}">
+ <option value="event">Только событие в HA</option>
  <option value="toggleLight">Переключить светильник</option>
  <option value="toggleSwitch">Переключить выключатель</option>
  <option value="down">Уменьшить яркость</option><option value="up">Увеличить яркость</option>
@@ -149,9 +187,29 @@ ${gestures.map(dir=>`<details class="box gestureRow" name="touch-menu" id="gestu
  <option value="custom">Своё действие в HA</option></select></label>
  <label id="pick${dir}">Устройство или сценарий<select class="wide" id="target${dir}"></select></label>
  <label id="amount${dir}">Шаг яркости<select class="wide" id="step${dir}">${[1,5,10,15,20,25,50].map(n=>`<option value="${n}" ${n===10?"selected":""}>${n}%</option>`).join("")}</select></label>
- <button class="wide gap" id="save${dir}">Создать автоматизацию</button></div>
+ <button class="wide gap" id="save${dir}">Создать автоматизацию</button>
+ <details id="eventHelp${dir}"><summary>Событие для своей автоматизации</summary><code id="eventId${dir}"></code></details></div>
  <a id="edit${dir}" style="color:inherit" hidden>Открыть автоматизацию в HA ↗</a>
- <div class="hint gap" role="status" id="hint${dir}"></div></div></details>`).join("")}</div></div></section>`;
+ <div class="hint gap" role="status" id="hint${dir}"></div>
+ <div class="feedbackHeading">Отклик жеста <small>Сохраняется сразу</small></div>
+ <details class="response" id="buzzBox${dir}" hidden>
+  <summary>${icon("vibrate")} Вибрация <small id="pulseSummary${dir}"></small>${icon("chevron-down")}</summary>
+  ${toggle("buzzOn"+dir,"Вибрация жеста")}
+  <div id="buzzSetup${dir}">
+   <label>Рисунок вибрации<select id="pulse${dir}"></select></label>
+   ${strengthControl(dir)}
+   <button class="outline wide" id="feel${dir}">Попробовать вибрацию</button>
+  </div>
+  <p class="hint" id="pulseHint${dir}"></p>
+ </details>
+ ${soundFields(gestureSlots[dir])}
+ <details class="response gestureLight" id="animation${gestureSlots[dir]}" hidden>
+  <summary>${icon("palette-outline")} Подсветка <small id="lightSummary${dir}"></small>${icon("chevron-down")}</summary>
+  ${transitionFields(gestureSlots[dir],"Подсветка жеста")}
+  <p class="hint" id="animationHint${gestureSlots[dir]}"></p>
+  ${jump("studio","Создать анимацию")}
+ </details>
+</div></details>`).join("")}</div></div></section>`;
 function swipeAutomation(entity,dir,alias,kind,target,step){
  const actions=[];
  if(kind==="toggleLight"||kind==="toggleSwitch"){
@@ -180,6 +238,8 @@ function setupSwipes(card){
   $("amount"+dir).hidden=!dim;
   $("pick"+dir).hidden=event||custom;
   $("save"+dir).hidden=event;
+  $("eventHelp"+dir).hidden=!event;
+  $("eventId"+dir).textContent=eventId(dir)+" · "+dir;
   $("save"+dir).textContent=custom?"Создать и открыть в HA":"Создать автоматизацию";
   const domain=dim||kind==="toggleLight"?"light":kind==="toggleSwitch"?"switch":kind;
   const options=Object.values(card.h.states).filter(s=>s.entity_id.startsWith(domain+".")&&
@@ -189,9 +249,34 @@ function setupSwipes(card){
   select.replaceChildren(new Option("Выбери из списка",""),...options.map(s=>new Option(s.attributes.friendly_name||s.entity_id,s.entity_id)));
   if(options.some(s=>s.entity_id===prev))select.value=prev;
   $("save"+dir).disabled=!custom&&!select.value;
-  $("hint"+dir).textContent=event?"Событие "+eventId(dir)+" · "+dir:custom?"В HA останется добавить действие и сохранить изменения.":!options.length?"Нет подходящих устройств или сценариев.":dim?"Один жест меняет яркость на выбранный шаг.":"Сохранение не запускает действие."
+  $("hint"+dir).textContent=event?"Чтобы управлять устройством, выбери действие из списка. Само событие ничего не переключает.":custom?"В HA останется добавить действие и сохранить изменения.":!options.length?"Нет подходящих устройств или сценариев.":dim?"Один жест меняет яркость на выбранный шаг.":"Сохранение не запускает действие."
  }
  for(const dir of gestures){
+  const i=gestureSlots[dir],sound="gestureSound"+i,level="gestureLevel"+i;
+  const clipSize=()=>Number(card.state("gestureClips")?.split(",")[i-2]);
+  $(sound).onchange=()=>{
+   const value=$(sound).checked?"on":"off";
+   card.run(async()=>{await card.send(sound,"turn_"+value);await card.wait(()=>card.state(sound)===value)})
+  };
+  $(level).oninput=()=>$(level+"Val").textContent=$(level).value+"%";
+  $(level).onchange=()=>{
+   const value=Number($(level).value);
+   card.run(async()=>{await card.send(level,"set_value",{value});await card.wait(()=>Number(card.state(level))===value)})
+  };
+  $("hearGesture"+i).onclick=()=>card.run(()=>card.h.callService("esphome",unit.base+"preview_gesture",{slot:i}));
+  $("gestureTone"+i).onchange=()=>{
+   const option=$("gestureTone"+i).value;
+   card.run(()=>card.chooseTone(i,option))
+  };
+  $("loadSound"+i).onclick=()=>$("file"+i).click();
+  $("file"+i).onchange=()=>{
+   const file=$("file"+i).files[0];
+   $("file"+i).value="";
+   if(file&&(!clipSize()||confirm("Заменить файл для жеста «"+directionName[dir]+"»?")))card.run(()=>card.upload(i,file))
+  };
+  $("removeSound"+i).onclick=()=>{
+   if(confirm("Удалить только файл для жеста «"+directionName[dir]+"»?"))card.run(()=>card.upload(i,null))
+  };
   const key="haptic_"+dir,pulse=$("pulse"+dir);
   const options=()=>card.h.states[card.id(key)]?.attributes.options||[];
   const savePulse=index=>card.run(async()=>{
@@ -204,7 +289,11 @@ function setupSwipes(card){
   pulse.onchange=()=>savePulse(Number(pulse.value));
   $("feel"+dir).onclick=()=>card.run(async()=>{
    const pattern=Number(pulse.value);
-   if(pattern>0&&pattern<10)await card.h.callService("esphome",unit.base+"haptic",{pattern})
+   if(pattern<1||pattern>=10)return;
+   if(card.id("strength_"+dir)){
+    const strength=Number(card.state("strength_"+dir));
+    if(strength>0)await card.h.callService("esphome",unit.base+"haptic_pwm",{pattern,strength})
+   }else await card.h.callService("esphome",unit.base+"haptic",{pattern})
   });
   $(dir).onchange=()=>{
    const value=$(dir).checked?"on":"off";
@@ -251,18 +340,48 @@ function setupSwipes(card){
   const detached=active.includes("tap");
   const wait=active.includes("double_tap"),held=active.includes("hold");
   $("gestureMode").textContent=!ok?"Жесты недоступны":detached?"Касание управляет HA":active.length?"Реле и жесты HA":"Только реле";
-  $("localOnly").hidden=!ok||!active.length;
+  $("localHint").hidden=$("localOnly").hidden=!ok||!active.length;
   const delay=wait?`Одиночное касание ждёт второго ${card.state("doubleWindow")} мс после отпускания.`:held?"Короткое касание срабатывает при отпускании.":active.some(d=>directions.includes(d))?"Касание срабатывает при отпускании или через 300 мс.":"Касание срабатывает сразу.";
   $("gestureStatus").textContent=!ok?"Проверь доступность панели и поддержку жестов в прошивке.":active.length?delay+" Для назначенных жестов нужна связь с HA.":"Свет переключается сразу, даже без HA. Раскрой жест, выбери действие и включи его отдельно.";
   if(!ok)return;
   const last=[...new Set(gestures.map(eventId))].map(id=>card.h.states[id]).filter(s=>s&&directionName[s.attributes.event_type]&&Number.isFinite(Date.parse(s.state))).sort((a,b)=>Date.parse(b.state)-Date.parse(a.state))[0];
   $("lastSwipe").textContent=last?"Последний жест · "+directionName[last.attributes.event_type]+" · "+new Date(last.state).toLocaleTimeString("ru"):"";
+  const automations=new Map(Object.values(card.h.states).filter(s=>s.entity_id.startsWith("automation.")).map(s=>[s.attributes.id,s]));
   for(const dir of gestures){
    const available=supported(dir);
    $("gestureBox"+dir).hidden=!available;
    if(!available)continue;
    const enabled=active.includes(dir);
    $(dir).checked=enabled;
+   const i=gestureSlots[dir],sound="gestureSound"+i,level="gestureLevel"+i;
+   const tone=card.h.states[card.id("tone"+i)],opts=tone?.attributes.options;
+   const supportedAudio=opts?.length===8&&["on","off"].includes(card.state(sound))&&Number.isFinite(Number(card.state(level)));
+   $("gestureAudio"+i).hidden=!supportedAudio;
+   if(supportedAudio){
+    const isOn=card.state(sound)==="on";
+    $(sound).checked=isOn;
+    $("soundOptions"+i).hidden=!isOn;
+    const size=Number(card.state("gestureClips")?.split(",")[i-2]);
+    const selector=$("gestureTone"+i);
+    if(!selector.options.length)selector.replaceChildren(...opts.map(text=>new Option(text,text)));
+    selector.options[7].disabled=!size;
+    selector.value=tone.state;
+    const hear=$("hearGesture"+i),player=card.h.states[card.id("speech")];
+    hear.hidden=!card.h.services?.esphome?.[unit.base+"preview_gesture"];
+    const reason=player?.attributes.is_volume_muted?"Плеер без звука":Number(card.state(level))===0?"Громкость 0%":
+      !player||player.state==="unavailable"?"Плеер недоступен":["playing","buffering","announcing"].includes(player.state)?"Плеер занят":!selector.value||selector.selectedOptions[0]?.disabled?"Выбери доступный звук":"";
+    hear.disabled=!!reason;
+    hear.textContent=reason||"Прослушать на выключателе";
+    if(card.shadowRoot?.activeElement!==$(level)){$(level).value=card.state(level);$(level).oninput()}
+    $("customBox"+i).hidden=!Number.isFinite(size);
+    $("loadSound"+i).textContent=size?"Заменить файл":"Загрузить свой звук";
+    $("removeSound"+i).hidden=!size;
+    $("clipLength"+i).textContent=size?"Сохранено на панели · "+(size/32000).toLocaleString("ru",{maximumFractionDigits:2})+" с":"Берутся первые 1,5 с файла до 8 МБ. Загрузка без воспроизведения.";
+    $("soundNote"+i).textContent=!enabled?(dir==="tap"?"Отдельный звук действует в режиме «Касание без реле». Звуки реле настраиваются в разделе «Переходы».":"Звук будет доступен после включения жеста."):isOn?"Учитывается ночной лимит и отключение звука плеера.":"";
+   }
+   const preset=$("transition"+i);
+   $("animationHint"+i).textContent=!enabled?(dir==="tap"?"Для реле действуют «Переходы». Отдельная анимация работает при касании без реле.":"Чтобы анимация запускалась, включи жест.") :
+     preset.options[1]&&[...preset.options].slice(1).every(o=>o.disabled)?"Сначала сохрани пресет в студии анимаций.":"После эффекта вернётся текущая подсветка.";
    const pulseKey="haptic_"+dir,options=card.h.states[card.id(pulseKey)]?.attributes.options||[];
    const selected=options.indexOf(card.state(pulseKey));
    $("buzzBox"+dir).hidden=selected<0;
@@ -272,20 +391,27 @@ function setupSwipes(card){
     pulse.value=String(selected);
     $("buzzOn"+dir).checked=selected!==0;
     $("buzzSetup"+dir).hidden=selected===0;
-    $("feel"+dir).hidden=selected===10||!card.h.services?.esphome?.[unit.base+"haptic"];
-    const hint=selected?pulseHints[selected]:"Выключена";
-    $("pulseHint"+dir).textContent=hint+(enabled?".":dir==="tap"?". Для реле действует раздел «Звук».":". Сработает при включённом жесте.")
+    const pwm=card.id("strength_"+dir);
+    $("feel"+dir).hidden=selected===10||!card.h.services?.esphome?.[unit.base+(pwm?"haptic_pwm":"haptic")];
+    $("feel"+dir).disabled=!!pwm&&!(Number(card.state("strength_"+dir))>0);
+    if(selected===10)$("powerBox_"+dir).hidden=true;
+    const hint=pwm?motorHint(selected):pulseHints[selected]||"Выключена";
+    $("pulseHint"+dir).textContent=hint+(enabled?".":dir==="tap"?". Для реле действует раздел «Переходы».":". Сработает при включённом жесте.")
    }
    const extra=dir==="double_tap"||dir==="hold";
    const fallback=dir==="tap"?"Реле":extra?"Выключено":detached?"Как обычное касание · HA":"Как обычное касание · реле";
    const id=automationId(dir);
-   const rule=!$("gestures").hidden&&Object.values(card.h.states).find(s=>s.entity_id.startsWith("automation.")&&s.attributes.id===id);
+   const rule=automations.get(id);
    const exists=saved.has(dir)||!!rule;
    const summary=$("summary"+dir);
-   summary.textContent=enabled?(rule?.state==="off"?"Автоматизация выключена":exists?"HA · "+(rule?.attributes.friendly_name||"Автоматизация"):"HA · Событие"):fallback;
-   if(enabled&&selected>0&&selected<10)summary.textContent+=" · "+options[selected];
+   summary.textContent=enabled?(rule?.state==="off"?"Автоматизация выключена":exists?"Автоматизация в HA":"Событие в HA"):fallback;
+   if(!enabled&&exists)summary.textContent+=" · действие сохранено";
+   const strength=card.state("strength_"+dir);
+   $("pulseSummary"+dir).textContent=selected>0?(selected===10?"Как у реле":options[selected]+(card.id("strength_"+dir)?" · "+strength+"%":"")):"Выкл";
+   $("soundSummary"+i).textContent=supportedAudio&&$(sound).checked?card.state(level)+"%":"Выкл";
+   $("lightSummary"+dir).textContent=preset.selectedIndex>0?preset.selectedOptions[0].text:"Без эффекта";
    summary.setAttribute?.("data-enabled",enabled?"yes":"no");
-   $("explain"+dir).textContent=dir==="tap"?"При включении реле сохраняет своё положение. Без связи с HA действие не выполнится.":dir==="hold"?"Подержи палец и отпусти. Действие выполняется один раз при отпускании. Если отпустить позже 6 с, жест отменяется.":dir==="double_tap"?"Два быстрых касания дают одно действие. Одиночное касание подождёт указанный интервал.":"Включённый свайп выполняет действие HA. Выключенный работает как обычное касание.";
+   $("explain"+dir).textContent=dir==="tap"?enabled?"Касание отправляет событие в HA. Чтобы снова переключать свет напрямую, выключи этот режим.":"Сейчас касание переключает реле. В режиме без реле оно отправит событие в HA и оставит свет как есть.":dir==="hold"?"Подержи палец и отпусти. Действие выполняется один раз при отпускании. Если отпустить позже 6 с, жест отменяется.":dir==="double_tap"?"Два быстрых касания дают одно действие. Одиночное касание подождёт указанный интервал.":"Включённый свайп отправляет событие в HA. Выключенный работает как обычное касание.";
    if(timing[dir]){
     const [key]=timing[dir],value=Number(card.state(key));
     $("timing"+dir).hidden=!Number.isFinite(value);
@@ -297,7 +423,8 @@ function setupSwipes(card){
    $("form"+dir).hidden=exists;
    $("edit"+dir).hidden=!exists;
    $("edit"+dir).href="/config/automation/edit/"+id;
-   if(exists)$("hint"+dir).textContent=enabled?"Настроить или заменить действие можно в HA.":"Автоматизация сохранена. Включи жест выше, когда будешь готов.";
+   $("edit"+dir).textContent=rule?.attributes.friendly_name?"Изменить в HA · "+rule.attributes.friendly_name+" ↗":"Открыть автоматизацию в HA ↗";
+   if(exists)$("hint"+dir).textContent=enabled?"Действие можно изменить в Home Assistant.":dir==="tap"?"Автоматизация сохранена. Включи «Касание без реле», чтобы её использовать.":"Автоматизация сохранена. Включи жест выше, чтобы её использовать.";
    else if(open || !$("target"+dir).options?.length)form(dir)
   }
  }
@@ -362,7 +489,7 @@ function studio(card,add){
    if(dirty&&!discard())return;
    const free=lib.findIndex(x=>!x.count);
    if(free>=0)$("slot").value=free;
-   $("library").value="";buttons();template(k);dirty=false;$("draft").textContent="Пример";auto()
+   $("library").value="";template(k);buttons();dirty=false;$("draft").dataset.dirty="false";$("draft").textContent="Пример";auto()
  }
  $("blank").onclick=()=>startTemplate(4);
  card.preview=auto;card.stopPreview=stop;
@@ -438,7 +565,7 @@ function studio(card,add){
    })
  }
  function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="▶ Смотреть"}
- function mark(){dirty=true;$("draft").textContent="Черновик";$("sceneStatus").textContent=""}
+ function mark(){dirty=true;$("draft").dataset.dirty="true";$("draft").textContent="Черновик";$("sceneStatus").textContent=""}
  function edit(color=false){
    history.push({idx,frames:structuredClone(frames),original,baseTimes:[...baseTimes],backwards,rate:$("rate").value});
    if(!color)resetPalette();
@@ -525,7 +652,7 @@ function studio(card,add){
  }
  const discard=()=>!dirty||confirm("Заменить несохранённый черновик?");
  $("template").onchange=()=>{const k=$("template").selectedIndex-1;$("template").selectedIndex=0;if(k>=0&&discard())template(k)};
- template(0);dirty=false;$("draft").textContent="Пример";
+ template(0);dirty=false;$("draft").dataset.dirty="false";$("draft").textContent="Пример";
 
  const slot=()=>Number($("slot").value);
  $("goStudio").onclick=()=>card.shadowRoot.querySelector('[data-tab="studio"]').click();
@@ -538,7 +665,7 @@ function studio(card,add){
    $("total"+i).textContent=$("timing"+i).disabled?"Выкл":seconds(hold+fade);
    $("blend"+i).style.width=(100*fade/(hold+fade))+"%"
  }
- for(const i of [0,1]){
+ for(const i of transitionSlots){
    const k="transition"+i;
    $(k).onchange=()=>{
      const option=$(k).value;
@@ -552,12 +679,16 @@ function studio(card,add){
        card.run(async()=>{await card.send(key,"set_value",{value});await card.wait(()=>Number(card.state(key))===value)})
      }
    }
-   $("test_transition"+i).onclick=()=>card.run(()=>card.send("test_transition"+i,"press"))
+   $("test_transition"+i).onclick=()=>card.run(()=>i<2?card.send("test_transition"+i,"press"):
+     card.h.callService("esphome",card.cfg.unit.base+"preview_animation",{slot:i}))
  }
  function buttons(){
    const i=slot();
    $("openScene").disabled=$("removeSlot").disabled=!$("library").value;
    $("saveScene").disabled=lib.length!==16;
+   const dest=$("destination").value;
+   $("destHint").textContent=lib[i]?.count?"Все места, где используется этот пресет, получат новую анимацию.":dest.startsWith("fx")?"Заменит постоянный эффект выбранного профиля.":dest.startsWith("transition")?
+    (gestures.some(dir=>dest==="transition"+gestureSlots[dir])?"Назначит анимацию жесту. Сам жест включается отдельно.":"Сработает один раз при переключении света."):"Анимация появится в списках пресетов. Подсветка останется прежней." ;
    $("saveScene").textContent=($("destination").value?"Сохранить и применить":"Сохранить")+(lib[i]?.count?" вместо «"+lib[i].name+"»":"")
  }
  $("slot").onchange=buttons;$("library").onchange=buttons;$("destination").onchange=buttons;
@@ -610,7 +741,7 @@ function studio(card,add){
    if(!book.length)$("book").add(new Option("Пока пусто",""));
    $("loadBook").disabled=$("removeBook").disabled=!book.length
  }
- $("archive").ontoggle=()=>{if($("archive").open)card.run(refreshBook)};
+ $("archive").ontoggle=()=>{if($("archive").open)card.run(refreshBook,true)};
  $("toBook").onclick=()=>card.run(async()=>{
    const value=encodeScene(),name=title();
    await refreshBook();
@@ -636,7 +767,11 @@ function studio(card,add){
  });
  $("removeSlot").onclick=()=>card.run(async()=>{
    const i=Number($("library").value);
+   const assigned=gestures.filter(dir=>$("transition"+gestureSlots[dir]).selectedIndex===i+1);
+   if(assigned.length)throw Error("Сначала смени пресет в настройках жестов · "+assigned.map(dir=>directionName[dir]).join(", "));
    if([0,1].some(b=>$("assign"+b).selectedIndex===i+4||$("transition"+b).selectedIndex===i+1))throw Error("Пресет используется. Сначала смени его в подсветке или переходах.");
+   const notice=await card.noticeUsesSlot(i+1);
+   if(notice)throw Error("Сначала смени анимацию в уведомлении «"+notice.name+"».");
    if(!confirm("Очистить место "+(i+1)+" на выключателе? Удалится «"+lib[i].name+"»."))return;
    await exchange(i,-1,btoa(String.fromCharCode(1,...new Uint8Array(31))));
    await card.wait(()=>lib[i]?.count===0);
@@ -660,21 +795,23 @@ function studio(card,add){
  $("saveScene").onclick=()=>{
    const i=slot(),name=title();
    if($("slot").selectedIndex<0){$("sceneStatus").textContent="Выбери место для сохранения";return}
-   if(lib[i].count&&!confirm("Заменить «"+lib[i].name+"»? Изменения появятся во всех профилях с этим пресетом."))return;
+   if(lib[i].count&&!confirm("Заменить «"+lib[i].name+"»? Изменятся все профили, переходы, жесты и уведомления с этим пресетом."))return;
    card.run(async()=>{
      const encoded=encodeScene();
      $("sceneStatus").textContent="Сохранение…";
      if(await exchange(i,-1,encoded)!=="ok")throw Error("Нет подтверждения записи");
      await card.wait(()=>lib[i]?.name===name&&lib[i].count===frames.length);
      $("library").value=i;buttons();
-     dirty=false;$("draft").textContent="Сохранено";
+     dirty=false;$("draft").dataset.dirty="false";$("draft").textContent="Сохранено";
      const dest=$("destination").value;
      if(dest){
        const option=card.h.states[card.id(dest)].attributes.options[i+(dest.startsWith("fx")?4:1)];
        $("sceneStatus").textContent="Сохранено. Назначаю…";
        await card.send(dest,"select_option",{option});await card.wait(()=>card.state(dest)===option)
      }
-     $("sceneStatus").textContent=dest?"Готово · "+$("destination").selectedOptions[0].text:"Сохранено на выключателе"
+     const gesture=gestures.find(dir=>dest==="transition"+gestureSlots[dir]);
+     $("sceneStatus").textContent=dest?"Назначено · "+$("destination").selectedOptions[0].text:"Сохранено на выключателе";
+     if(gesture&&card.state(gesture)!=="on")$("sceneStatus").textContent+=". Чтобы анимация срабатывала, включи "+(gesture==="tap"?"«Касание без реле»":"жест")+" в разделе «Жесты»."
    })
  };
  $("openScene").onclick=()=>{
@@ -687,7 +824,7 @@ function studio(card,add){
        if(data.length!==86*Math.min(2,entry.count-j))throw Error("Размер кадра не совпал");
        for(let p=0;p<data.length;p+=86)loaded.push({ms:data[p]*50,curve:data[p+1],rgb:all.map(k=>[...data.slice(p+2+k*3,p+5+k*3)])})
      }
-     frames=loaded;idx=0;history=[];resetPalette();chosen=-1;controls();scope(true);dirty=false;$("draft").textContent="Из памяти";
+     frames=loaded;idx=0;history=[];resetPalette();chosen=-1;controls();scope(true);dirty=false;$("draft").dataset.dirty="false";$("draft").textContent="Из памяти";
      $("sceneName").value=entry.name;$("sceneStatus").textContent="Можно изменить и сохранить как копию."; $("slot").value=i;buttons();draw();auto()
    })
  };
@@ -703,6 +840,7 @@ function studio(card,add){
        const a=Uint8Array.from(atob(word),c=>c.charCodeAt(0));
        return {count:a[1],name:dec.decode(a.slice(2)).replace(/\0+$/,"")}
      })):[];
+     $("emptyScenes").hidden=lib.length!==16||lib.some(x=>x.count);
      const selected=$("library").value;
      $("library").replaceChildren(new Option("Мои анимации · "+lib.filter(x=>x.count).length+" из 16",""),...lib.flatMap((x,i)=>x.count?[new Option(x.name,i)]:[]));
      if(selected)$("library").value=selected;
@@ -710,8 +848,15 @@ function studio(card,add){
      if(current&&(card.busy||!wasEmpty||!lib[current]?.count))$("slot").value=current;else $("slot").selectedIndex=Math.max(0,lib.findIndex(x=>!x.count));
      buttons()
    }
-   for(const i of [0,1]){
+   for(const i of transitionSlots){
      const key="transition"+i,sel=$(key),entity=card.h.states[card.id(key)];
+     if(i>=2){
+       const supported=entity?.attributes.options?.length===17&&["hold","fade","intensity"].every(k=>Number.isFinite(Number(card.state(k+i))));
+       $("animation"+i).hidden=!supported;
+       $("destination").querySelector('[value="'+key+'"]').disabled=!supported;
+       if(!supported)continue;
+       $("test_transition"+i).hidden=!card.h.services?.esphome?.[card.cfg.unit.base+"preview_animation"]
+     }
      const options=entity?.attributes.options||[],version=dir+"|"+options.join("/");
      if(sel.dataset.version!==version){
        sel.dataset.version=version;
@@ -727,6 +872,7 @@ function studio(card,add){
        const k=name+i;
        if(card.shadowRoot.activeElement!==$(k))$(k).value=card.state(k)
      }
+     $("timing"+i).hidden=$("timing"+i).disabled;
      timing(i)
    }
    for(const [id,b] of [["assign0",0],["assign1",1],["effect",card.bank]]){
@@ -745,8 +891,6 @@ function studio(card,add){
  }
 }
 
-
-
 function extras(card){
  const $=card.$,state=k=>card.state(k),entity=k=>card.h.states[card.id(k)],svc=(key,data)=>card.h.callService("esphome",card.cfg.unit.base+key,data);
  const fail=msg=>{throw Error(msg)},num=k=>Number($(k).value),checked=k=>Number($(k).checked),color=k=>parseInt($(k).value.slice(1),16),rgb=n=>"#"+n.toString(16).padStart(6,"0");
@@ -757,34 +901,98 @@ function extras(card){
  const dailyValid=x=>Array.isArray(x)&&x.length===9&&x[1]!==x[2]&&x.every((n,i)=>validInt(n,0,[1,1439,1439,100,16777215,100,1,1,100][i]));
  const timeString=m=>[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,"0")).join(":");
  const mins=k=>$(k).valueAsNumber/60000;
- let seenDaily,seenHealth,seenSlots;
+ let seenDaily,seenHealth,seenSlots,seenMask,nightMask;
+ const fullMask=0xfffffff;
+ const nightDots=card.dots.map((orig,i)=>{
+  const b=orig.cloneNode(true);
+  b.type="button";b.setAttribute("aria-label",orig.title);
+  b.onclick=()=>changeNight(nightMask^(1<<i));
+  $("nightMap").append(b);
+  return b
+ });
+ const nightSides=[...sides,all,[]].map((points,i)=>{
+  const b=document.createElement("button"),mask=points.reduce((m,n)=>m|(1<<n),0);
+  b.type="button";b.textContent=[...names,"Все 28","Снять все"][i];
+  b.onclick=()=>changeNight(i>=4?mask:(nightMask&mask)===mask?nightMask&~mask:nightMask|mask);
+  $("nightSides").append(b);
+  return {b,mask}
+ });
+ function changeNight(mask){
+  nightMask=mask;
+  showNight();nightEdited()
+ }
+ async function saveMask(mask){
+  if(mask===seenMask||mask===undefined)return;
+  await svc("night_leds",{mask});
+  await card.wait(()=>state("nightLeds")===String(mask))
+ }
  function showNight(){
   $("nightFields").hidden=!$("nightOn").checked;
   $("nightPicker").hidden=!$("overrideNight").checked;
+  $("nightSelection").hidden=!$("overrideNight").checked||nightMask===undefined;
+  if(nightMask!==undefined){
+   const tint=$("nightColor").value,n=color("nightColor");
+   const ink=((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)>143?"#07131d":"white";
+   let count=0;
+   nightDots.forEach((b,i)=>{
+    const on=!!(nightMask&(1<<i));
+    if(on)count++;
+    b.setAttribute("aria-pressed",on);
+    b.style.setProperty("--led",on?tint:"#121922");
+    b.style.setProperty("--glow",on?tint:"transparent");
+    b.style.setProperty("--ink",on?ink:"#9baabd");
+    b.classList.toggle("active",on)
+   });
+   for(const {b,mask} of nightSides){
+    const on=mask?(nightMask&mask)===mask:!nightMask;
+    b.classList.toggle("active",on);b.setAttribute("aria-pressed",on)
+   }
+   $("nightCount").textContent=count+" из 28";
+   $("nightStatus").textContent=count?"Выбор действует только на ночник. Анимации и уведомления используют свою подсветку.":"Ночник не будет светиться. Выбери хотя бы одну точку, чтобы он светился."
+  }
   for(const k of ["dim","quiet","noticeLevel"])$(k+"Out").value=$(k).value+"%";
  }
- $("nightMenu").oninput=showNight;
- async function applyDaily(x){
+ const nightValues=()=>[checked("nightOn"),mins("nightStart"),mins("nightEnd"),num("dim"),color("nightColor"),num("quiet"),checked("overrideNight"),checked("wake"),num("noticeLevel")];
+ function nightEdited(){
+  card.nightDirty=nightValues().join(",")!==seenDaily||nightMask!==seenMask;
+  $("saveNight").disabled=!card.nightDirty;
+  $("nightReset").hidden=!card.nightDirty;
+  $("nightHint").textContent=card.nightDirty?"Изменения пока видны только здесь.":""
+ }
+ $("nightMenu").oninput=()=>{showNight();nightEdited()};
+ $("nightReset").onclick=()=>{
+  seenDaily=undefined;seenMask=undefined;
+  update()
+ };
+ async function applyDaily(x,mask){
   if(!dailyValid(x))fail("Проверь время начала и окончания. Они должны отличаться.");
+  await saveMask(mask);
+  if(seenDaily===x.join(","))return;
   await svc("daily",Object.fromEntries(dailyKeys.map((k,i)=>[k,x[i]])));
   await card.wait(()=>state("daily")===x.join(","))
  }
  task("saveNight",async()=>{
-  await applyDaily([checked("nightOn"),mins("nightStart"),mins("nightEnd"),num("dim"),color("nightColor"),num("quiet"),checked("overrideNight"),checked("wake"),num("noticeLevel")]);
+  await applyDaily(nightValues(),nightMask);
+  nightEdited();
   $("nightHint").textContent="Настройки сохранены на панели"
  });
  function update(){
+  if(!$("notices").hidden)updateVibration();
   const sp=entity("speech")?.attributes;
-  if(card.shadowRoot.activeElement!==$("noticeVol")){
-   $("noticeVol").value=Math.round(100*(sp?.volume_level??0));$("noticeVol").oninput()
+  $("noticeMute").textContent=sp?.is_volume_muted?"Плеер без звука. Включи звук в разделе «Речь и записи».":supportsLevel()?"Только для этого сценария. Ночной лимит сохраняется.":"Для отдельной громкости нужна прошивка с поддержкой звука сценариев.";
+  $("noticeGain").hidden=!supportsLevel();
+  const mask=Number(state("nightLeds"));
+  if(validInt(mask,0,fullMask)&&mask!==seenMask){
+   seenMask=nightMask=mask;showNight()
   }
-  $("noticeMute").textContent=sp?.is_volume_muted?"Плеер выключен. Включи звук в разделе «Звук».":"Общая для речи, файлов и сигналов уведомлений.";
   const raw=state("daily"),daily=raw?.split(",").map(Number);
   if(seenDaily!==raw&&dailyValid(daily)){
    seenDaily=raw;
+   $("info_night").textContent=daily[0]?"Ночной режим · "+timeString(daily[1])+"–"+timeString(daily[2]):"Расписание и ночник · выкл";
    $("nightOn").checked=!!daily[0];$("nightStart").value=timeString(daily[1]);$("nightEnd").value=timeString(daily[2]);
    $("dim").value=daily[3];$("nightColor").value=rgb(daily[4]);$("quiet").value=daily[5];
-   $("overrideNight").checked=!!daily[6];$("wake").checked=!!daily[7];$("noticeLevel").value=daily[8];showNight()
+   $("overrideNight").checked=!!daily[6];$("wake").checked=!!daily[7];$("noticeLevel").value=daily[8];showNight();
+   if(!card.busy)nightEdited()
   }
   const health=state("health");
   if(health!==seenHealth){
@@ -796,7 +1004,8 @@ function extras(card){
    for(const [k,v] of [["Связь Wi-Fi",Number.isFinite(db)?db+" дБм":"—"],["Чип ESP32",Number.isFinite(temp)?temp+" °C":"Нет данных"],["Без перезагрузки",Number.isFinite(sec)?Math.floor(sec/86400)+" д "+Math.floor(sec/3600)%24+" ч "+Math.floor(sec/60)%60+" мин":"—"],["Причина запуска",reasons[reason]||"—"],["Свободно ОЗУ",free?fmt(free):"—"],["Минимум с запуска",low?fmt(low):"—"],["Сейчас",!sync?"Жду время HA":night?"Ночь":"День"],["Оповещение",mode===4?"Таймер":mode?"Активно":"Нет"]]){
     const d=document.createElement("div"),b=document.createElement("b");b.textContent=v;d.append(k,b);$("health").append(d)
    }
-   $("timerHint").textContent=mode===4?"Осталось около "+Math.ceil(left/60)+" мин":"";
+  $("timerView").textContent=mode===4?"Таймер · "+Math.ceil(left/60)+" мин":"Таймер";
+  $("timerHint").textContent=mode===4?"Осталось около "+Math.ceil(left/60)+" мин":"";
   }
   const slots=$("library");
   const sig=slots.innerHTML;
@@ -808,6 +1017,13 @@ function extras(card){
   }
  }
  const stopData={kind:0,color:0,seconds:1,scene:0,tone:0,buzz:false};
+ for(const id of ["notice","timer"])$(id+"View").onclick=()=>{
+  for(const name of ["notice","timer"]){
+   $(name+"Form").hidden=id!==name;
+   $(name+"View").classList.toggle("active",id===name);
+   $(name+"View").setAttribute("aria-pressed",id===name)
+  }
+ };
  task("startTimer",async()=>{
   if(!validInt(num("timerMin"),1,1440))fail("Укажи от 1 до 1440 минут");
   await svc("notice",{...stopData,kind:4,seconds:num("timerMin")*60,color:color("timerColor")});
@@ -870,7 +1086,7 @@ function extras(card){
   for(let i=0;i<n;i++)view.setInt16(44+2*i,Math.round(32767*Math.min(1,i/48,(n-1-i)/80)*Math.max(-1,Math.min(1,pcm[i+a]))),true);
   return new Blob([buf],{type:"audio/wav"})
  }
- $("soundShelf").ontoggle=()=>{if($("soundShelf").open)card.run(refreshSounds)};
+ $("soundShelf").ontoggle=()=>{if($("soundShelf").open)card.run(refreshSounds,true)};
  $("sourceAudio").onchange=()=>{const f=$("sourceAudio").files[0];if(f)card.run(()=>editAudio(f,f.name.replace(/\.[^.]*$/,"")))};
  task("openSound",async()=>{const id=$("sounds").value;await editAudio(await fileOf(id),pretty(id))});
  task("playCut",async()=>{
@@ -902,17 +1118,47 @@ function extras(card){
  ["Нет сети",1,0xff8910,15,"0","",false],
  ["Рассвет",5,0xff994a,300,"0","",false]];
  for(let i=1;i<=7;i++)$("chime").add(new Option("Sonoff "+i,String(i)));
+ $("noticeForm").oninput=e=>{
+  if(e.target.id==="savedNotice")return;
+  card.noticeDirty=true;
+  $("noticeHint").textContent="Черновик. Нажми «Сохранить сценарий в HA», чтобы использовать его в автоматизации."
+ };
  $("noticeVol").oninput=()=>$("noticeVolVal").textContent=num("noticeVol")+"%";
- $("noticeVol").onchange=()=>card.run(()=>card.send("speech","volume_set",{volume_level:num("noticeVol")/100}));
+ const supportsLevel=()=>!!card.id("noticeAudio")&&!!card.h?.services?.esphome?.[card.cfg.unit.base+"notice_sound"];
+ const defaultLevel=()=>Math.round(100*(card.h?.states[card.id("speech")]?.attributes.volume_level??.75));
  function fields(){
+  updateVibration();
   $("noticeSoundLevel").hidden=$("chime").value==="0";
   let k=$("kind").selectedIndex,j=$("chime").value;
   $("sceneLine").hidden=k!==6;$("colorLine").hidden=!k||k===6;$("noticeTime").hidden=!k;
   $("fileLine").hidden=j!=="file";$("speechLine").hidden=j!=="speech";
   $("delNotice").hidden=!$("savedNotice").value
  }
- $("kind").onchange=$("chime").onchange=fields;
- function fill({name,kind,color,seconds,chime,text,buzz,file,scene}){
+ $("kind").onchange=$("chime").onchange=$("noticeBuzz").onchange=fields;
+ const supportsPWM=()=>!!card.h?.services?.esphome?.[card.cfg.unit.base+"haptic_pwm"];
+ const selectedVibration=()=>({pattern:num("noticePattern"),strength:num("noticeStrength")});
+ function updateVibration(){
+  const enabled=$("noticeBuzz").checked;
+  const pwm=supportsPWM();
+  $("noticePower").hidden=!enabled||!pwm;
+  $("noticeLegacy").hidden=!enabled||pwm;
+  const {pattern,strength}=selectedVibration();
+  $("noticeStrengthVal").textContent=strength+"%";
+  $("noticeMotorHint").textContent=motorHint(pattern)+". "+(strength===0?"Выбери силу выше нуля или отключи вибрацию.":strength<40?"При малой мощности мотор может не запуститься.":"Сохраняется только для этого сценария.");
+  $("tryNoticeMotor").disabled=!strength||!pwm
+ }
+ $("noticeStrength").oninput=$("noticePattern").onchange=updateVibration;
+ $("tryNoticeMotor").onclick=()=>{
+  const vibration=selectedVibration();
+  card.run(()=>svc("haptic_pwm",vibration))
+ };
+ function fill({id,name,kind,color,seconds,chime,text,buzz,file,scene,vibration,level}){
+  $("noticeVol").value=level??defaultLevel();$("noticeVol").oninput();
+  $("oldVolume").hidden=!id||level!==undefined||chime==="0";
+  $("noticePattern").value=vibration?.pattern??1;
+  const old=Number(card.h?.states[card.id("strength_notice")]?.state);
+  $("noticeStrength").value=vibration?.strength??(Number.isFinite(old)?old:100);
+  $("noticeLegacyHint").hidden=!id||!buzz||!!vibration;
   $("noticeName").value=name;$("kind").selectedIndex=kind;$("noticeColor").value=rgb(color);
   $("units").value=seconds%60?"1":"60";$("seconds").value=seconds/num("units");
   $("chime").value=chime;$("words").value=text;$("noticeBuzz").checked=buzz;
@@ -921,39 +1167,60 @@ function extras(card){
   fields()
  }
  function example(i){
+  card.noticeDirty=false;
   const [name,kind,color,seconds,chime,text,buzz]=templates[i];
   $("savedNotice").value="";fill({name,kind,color,seconds,chime,text,buzz});
   $("noticeHint").textContent="Сохрани в HA, чтобы запускать из автоматизаций."
  }
- card.shadowRoot.querySelectorAll("[data-eg]").forEach(b=>b.onclick=()=>example(+b.dataset.eg));
+ const replaceNotice=()=>!card.noticeDirty||confirm("Заменить несохранённый черновик уведомления?");
+ card.shadowRoot.querySelectorAll("[data-eg]").forEach(b=>b.onclick=()=>{
+  if(!replaceNotice())return;
+  example(+b.dataset.eg);activeNotice=""
+ });
  example(0);
+ let activeNotice="";
  function refreshList(id){
   $("savedNotice").replaceChildren(new Option("Новое уведомление",""),...notices.map(x=>new Option(x.name,x.id)));
-  $("savedNotice").value=id||"";fields()
+  $("savedNotice").value=id||"";activeNotice=$("savedNotice").value;fields()
  }
  $("savedNotice").onchange=()=>{
+  if(!replaceNotice()){$("savedNotice").value=activeNotice;return}
+  activeNotice=$("savedNotice").value;card.noticeDirty=false;
   const item=notices.find(x=>x.id===$("savedNotice").value);
   if(!item)return example(0);
   fill(item);$("noticeHint").textContent="Сценарий HA · Sonoff · "+card.cfg.label+" — "+item.name
  };
+ card.noticeUsesSlot=async slot=>(await readUser(scriptsKey)).find(n=>n.kind===6&&n.scene===slot);
  card.openNotices=()=>card.run(async()=>{
   const id=$("savedNotice").value;
+  if(!card.noticeDirty&&!id){
+   $("noticeStrength").value=Number(state("strength_notice"))||100;
+   $("noticeVol").value=defaultLevel();$("noticeVol").oninput()
+  }
   await refreshSounds();notices=await readUser(scriptsKey);refreshList(id)
- });
+ },true);
  function validateNotice(n){
   if(!new RegExp("^"+scriptPrefix+"[0-9]{13}$").test(n.id)||typeof n.name!=="string"||!n.name.trim()||n.name.length>50||!validInt(n.kind,0,6)||!validInt(n.color,0,16777215)||!validInt(n.seconds,1,86400)||typeof n.buzz!=="boolean"||!validInt(n.scene,n.kind===6?1:0,16)||!["speech","file","0","1","2","3","4","5","6","7"].includes(n.chime))fail("Проверь название, длительность и выбранную анимацию");
   if(n.chime==="speech"&&(typeof n.text!=="string"||!n.text.trim()||n.text.length>240||/\{[\{%#]/.test(n.text)))fail("Введи обычный текст без шаблонов HA");
   if(n.chime==="file"&&!belongs(n.file))fail("Выбери запись в библиотеке звуков");
+  if(n.level!==undefined&&!validInt(n.level,0,100))fail("Проверь громкость уведомления.");
+  if(n.vibration!==undefined&&(!validInt(n.vibration?.pattern,1,noticePatterns.length)||!validInt(n.vibration.strength,1,100)))fail("Выбери рисунок и силу вибрации от 1 до 100%.");
   if(!n.kind&&!n.buzz&&n.chime==="0")fail("Выбери подсветку, звук или вибрацию")
  }
  function draft(){
   const kind=$("kind").selectedIndex,chime=$("chime").value;
   const n={id:$("savedNotice").value||scriptPrefix+Date.now(),name:$("noticeName").value.trim(),kind,color:color("noticeColor"),seconds:kind?num("seconds")*num("units"):1,scene:kind===6?num("noticeScene"):0,chime,text:chime==="speech"?$("words").value.trim():"",file:chime==="file"?$("track").value:"",buzz:$("noticeBuzz").checked};
+  if(chime!=="0"&&supportsLevel())n.level=num("noticeVol");
+  else if(chime!=="0"&&card.id("noticeAudio"))fail("Подожди подключения команды громкости уведомлений.");
+  if(!n.kind&&!n.buzz&&n.level===0)fail("Добавь громкость, подсветку или вибрацию.");
+  if(n.buzz&&supportsPWM())n.vibration=selectedVibration();
+  else if(n.buzz&&card.id("strength_notice"))fail("Подожди подключения команды вибрации ESPHome.");
   validateNotice(n);return n
  }
  function sequence(n){
-  const {kind,color,seconds,scene,buzz}=n,player=card.id("speech");
-  const steps=[{action:"esphome."+card.cfg.unit.base+"notice",data:{kind,color,seconds,scene,tone:Number(n.chime)||0,buzz}}];
+  const player=card.id(n.level===undefined?"speech":"noticeAudio");
+  const steps=noticeSteps(card.cfg.unit.base,n);
+  if(n.level===0)return steps;
   if(n.chime==="speech")steps.push({action:"tts.speak",data:{entity_id:card.voice,media_player_entity_id:player,message:n.text}});
   if(n.chime==="file")steps.push({action:"media_player.play_media",data:{entity_id:player,media_content_type:"music",media_content_id:n.file,announce:true}});
   return steps
@@ -971,7 +1238,7 @@ function extras(card){
   if(list.some(x=>x.id!==n.id&&x.name===n.name))fail("Такое имя уже есть. Выбери его в списке или дай другое название.");
   await saveScript(n);
   notices=[...list.filter(x=>x.id!==n.id),n];await saveUser(scriptsKey,notices);
-  refreshList(n.id);$("noticeHint").textContent="Готово. В автоматизации добавь действие «Сценарий» и выбери «Sonoff · "+card.cfg.label+" — "+n.name+"»."
+  $("oldVolume").hidden=true;$("noticeLegacyHint").hidden=true;card.noticeDirty=false;refreshList(n.id);$("noticeHint").textContent="Готово. В автоматизации добавь действие «Сценарий» и выбери «Sonoff · "+card.cfg.label+" — "+n.name+"»."
  });
  task("delNotice",async()=>{
   const id=$("savedNotice").value;
@@ -987,6 +1254,10 @@ function extras(card){
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const clipSizes=()=>state("clips").split(",").slice(0,2).map(Number);
  function validate(b){
+  if(b.relayVolumes!==undefined&&(!Array.isArray(b.relayVolumes)||b.relayVolumes.length!==2||!b.relayVolumes.every((v,i)=>card.id("relayVol"+i)&&validInt(v,-1,100))))fail("Проверь громкость переходов и версию прошивки");
+  if(b.relayPulses!==undefined&&(!Array.isArray(b.relayPulses)||b.relayPulses.length!==2||!b.relayPulses.every((v,i)=>card.h.states[card.id("relayPulsePattern"+i)]?.attributes.options.includes(v?.pattern)&&validInt(v.strength,0,100)&&validInt(v.duration,10,120)&&v.duration%5===0)))fail("Проверь вибрацию переходов и версию прошивки");
+  if(b.strengths!==undefined&&(!Array.isArray(b.strengths)||b.strengths.length!==strengthKeys.length||!b.strengths.every(v=>validInt(v,0,100))))fail("Проверь уровни вибрации в копии");
+  if(b.nightMask!==undefined&&!validInt(b.nightMask,0,fullMask))fail("Повреждён выбор светодиодов ночника");
   if(b.format!==format||!dailyValid(b.daily)||b.maps.length!==2||b.scenes.length!==16||b.clips.length!==2||!Array.isArray(b.media)||!Array.isArray(b.notices)||!Array.isArray(b.book))fail("Это не резервная копия этой панели");
   for(const s of b.maps){
    const parts=decode(s);
@@ -1034,6 +1305,10 @@ function extras(card){
   hint("Сохраняю библиотеку HA…");await refreshSounds();
   for(const id of tracks)media.push({id,data:binary(new Uint8Array(await (await fileOf(id)).arrayBuffer()))});
   const data={format:format,date:new Date().toISOString(),settings,maps,daily,speech,scenes,clips,book:await readUser(bookKey),notices:await readUser(scriptsKey),media};
+  if(card.id("relayVol0"))data.relayVolumes=[0,1].map(i=>Number(state("relayVol"+i)));
+  if(card.id("relayPulsePattern0"))data.relayPulses=[0,1].map(i=>({pattern:state("relayPulsePattern"+i),strength:Number(state("relayPulseStrength"+i)),duration:Number(state("relayPulseDuration"+i))}));
+  if(card.id("strength_relay"))data.strengths=strengthKeys.map(k=>Number(state(k)));
+  if(card.id("nightLeds"))data.nightMask=Number(state("nightLeds"));
   validate(data);return data
  }
  function download(b){
@@ -1048,6 +1323,10 @@ function extras(card){
   const f=$("copyFile").files[0];$("copyFile").value="";
   if(!f)return;
   const b=JSON.parse(await f.text());validate(b);
+  if(b.notices.some(n=>n.level!==undefined)&&!supportsLevel())fail("Для этих сценариев нужна прошивка с отдельной громкостью.");
+  if(b.notices.some(n=>n.vibration)&&!supportsPWM())fail("Для этих уведомлений нужна прошивка с регулировкой вибрации.");
+  if(b.strengths&&!strengthKeys.every(k=>card.id(k)))fail("Обнови прошивку для восстановления силы вибрации");
+  if(b.nightMask!==undefined&&!card.id("nightLeds"))fail("Обнови прошивку для восстановления настроек ночника");
   if(state("speech")==="playing")fail("Сначала останови воспроизведение");
   if(!confirm("Заменить настройки, звуки касаний и 16 ячеек панели? Сначала скачается текущая копия. Библиотеки HA будут объединены."))return;
   const old=await collect();download(old);
@@ -1070,10 +1349,24 @@ function extras(card){
    if(state("map"+i).slice(9)!==map.slice(9))await svc("paint",{profile:i,pixels:map.slice(9)});
   }
   hint("Применяю параметры…");
+  if(b.relayVolumes)for(const [i,value] of b.relayVolumes.entries())if(Number(state("relayVol"+i))!==value)await card.send("relayVol"+i,"set_value",{value});
+  if(b.relayPulses)for(const [i,v] of b.relayPulses.entries()){
+   for(const [field,value] of [["Strength",v.strength],["Duration",v.duration]]){
+    const key="relayPulse"+field+i;
+    if(Number(state(key))!==value)await card.send(key,"set_value",{value})
+   }
+   const key="relayPulsePattern"+i;
+   if(state(key)!==v.pattern)await card.send(key,"select_option",{option:v.pattern})
+  }
+  if(b.strengths)for(const [i,key] of strengthKeys.entries()){
+   const value=b.strengths[i];
+   if(Number(state(key))!==value)await card.send(key,"set_value",{value})
+  }
   for(const k of knobs)if(Number(state(k))!==b.settings[k])await card.send(k,"set_value",{value:b.settings[k]});
   for(const k of picks)if(state(k)!==b.settings[k])await card.send(k,"select_option",{option:b.settings[k]});
   for(const k of toggles)if(state(k)!==b.settings[k])await card.send(k,"turn_"+b.settings[k]);
-  if(state("daily")!==b.daily.join(","))await applyDaily(b.daily);
+  if(state("daily")!==b.daily.join(","))await applyDaily(b.daily,b.nightMask);
+  else await saveMask(b.nightMask);
   if(old.speech.volume!==b.speech.volume)await card.send("speech","volume_set",{volume_level:b.speech.volume});
   if(old.speech.mute!==b.speech.mute)await card.send("speech","volume_mute",{is_volume_muted:b.speech.mute});
   const book=[...new Set([...old.book,...b.book])];
@@ -1086,12 +1379,27 @@ function extras(card){
   if(b.notices.length)await saveUser(scriptsKey,[...merged.values()]);
   await new Promise(r=>setTimeout(r,700));
   const verify=await collect();
+  if(b.relayVolumes&&b.relayVolumes.some((v,i)=>v!==verify.relayVolumes[i]))fail("Не совпала громкость переходов");
+  if(b.relayPulses&&b.relayPulses.some((v,i)=>["pattern","strength","duration"].some(k=>v[k]!==verify.relayPulses[i][k])))fail("Не совпала вибрация переходов");
+  if(b.strengths&&b.strengths.some((v,i)=>v!==verify.strengths[i]))fail("Не совпали уровни вибрации");
+  if(b.nightMask!==undefined&&b.nightMask!==verify.nightMask)fail("Не совпал выбор светодиодов ночника");
   for(const key of ["settings","maps","daily","scenes","clips","speech"])if(JSON.stringify(b[key])!==JSON.stringify(verify[key]))fail("Не всё совпало после восстановления · "+key);
   hint("Настройки и записи панели восстановлены и сверены.")
  });
  return update
 }
 
+const pages=[
+ ["leds","Подсветка","palette-outline","Цвет, яркость и отдельные точки","Выбери профиль, затем настрой весь контур или точки на схеме."],
+ ["transitions","Переходы","lightbulb-auto-outline","Звук, вибрация и подсветка при переключении","Настрой включение и выключение отдельно. Проверка воспроизводит выбранные эффекты даже при выключенном отклике на касание."],
+ ["gestures","Жесты","gesture-tap","Действия, звук и подсветка жестов","Сначала настрой действие, затем включи жест. Переключатели срабатывают сразу."],
+ ["night","День и ночь","weather-night","Расписание, ночник и тихие часы","Изменения вступят в силу после сохранения. Время московское."],
+ ["studio","Студия анимаций","creation","Шаблоны, цвета и свои пресеты","Посмотри результат здесь. На выключатель попадёт только сохранённая анимация."],
+ ["notices","Уведомления","bell-outline","Сигналы для автоматизаций и таймер","Собери сигнал, сохрани в HA и выбери созданный сценарий в автоматизации."],
+ ["voice","Речь и записи","microphone-outline","Озвучить текст или загрузить файл","Воспроизведение на панели слышно в комнате. Фрагменты можно слушать и на этом устройстве."],
+ ["device","Устройство","cog-outline","Состояние и резервная копия","Данные выбранного выключателя, диагностика и перенос настроек."]
+];
+const jump=(key,label)=>`<button type="button" class="jump" data-go="${key}">${label} ${icon("arrow-right")}</button>`;
 class TxCard extends HTMLElement{
  setConfig(c){this.cfg=c;if(this.shadowRoot)return;this.attachShadow({mode:'open'}); this.$=s=>this.shadowRoot.getElementById(s);this.sel=new Set();this.bank=0;
  this.shadowRoot.innerHTML=`<style>${css}
@@ -1105,38 +1413,239 @@ class TxCard extends HTMLElement{
 .tx16 button:is(#saveNight,#saveNotice,#addSound,#makeCopy){background:var(--a);color:#14222c;font-weight:650}
 .txstats>div{padding:12px 0;border-bottom:1px solid #8883}.txstats b{display:block;font-size:16px;margin-top:3px}
 .tx16 .hint{overflow-wrap:anywhere;line-height:1.55}.tx16 summary{cursor:pointer}.tx16 [hidden]{display:none!important}
-nav{flex-wrap:wrap;gap:6px}
-@container(max-width:780px){nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}nav button:nth-child(n){grid-column:span 1;font-size:12px;min-width:0;white-space:normal;padding:8px 0;overflow-wrap:anywhere}}
-@container(max-width:370px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.tx16 .pair{grid-template-columns:minmax(0,1fr)}}header{gap:7px;flex-wrap:wrap}.unitHead{min-width:0;flex:1}
+
+@container(max-width:370px){.tx16 .pair{grid-template-columns:minmax(0,1fr)}}header{gap:7px;flex-wrap:wrap}.unitHead{min-width:0;flex:1}
 #unitPicker{display:block;width:100%;margin:4px 0 0;padding:7px 25px 7px 10px;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:650;cursor:pointer}
 #editPanel,#scanPanels{padding:0;width:38px;height:40px;line-height:1;align-self:flex-end;background:transparent;color:var(--a);--mdc-icon-size:20px}
 #panelAlias{padding:0 20px 15px}#panelAlias .row{margin-top:8px}#aliasText{min-width:0;flex:1;background:#1f2936;border:1px solid #ffffff20;border-radius:10px;padding:10px;color:inherit;font:inherit}
 @container(max-width:550px){#unitPicker{font-size:15px}.unitHead{flex-basis:calc(100% - 100px)}header #relay{width:100%;margin-top:4px}#panelAlias .row{flex-wrap:wrap}}
+
+:host{scroll-margin-top:68px;--dim:#b3c1cf;--shell:#101720;--edge:#ffffff15}
+ha-card{overflow:clip;max-width:980px;background:var(--shell);border-radius:22px;box-shadow:none}
+header{gap:6px;align-items:center;padding:18px 22px 14px}
+.unitHead{flex:1;min-width:0}
+#panelId{letter-spacing:1.35px;font-size:10px;line-height:1.6;margin-left:2px;color:var(--dim)}
+#unitPicker{background-color:transparent;border-color:transparent;margin:0;padding:2px 6px 3px 0;font-size:20px;letter-spacing:-.3px;max-width:100%;width:auto;field-sizing:content}
+#unitPicker option,.pageChoice option{background:#1b2634}
+#editPanel,#scanPanels{width:40px;height:40px;align-self:center;background:#1a2532;color:#c3d2e1;border-radius:12px}
+#editPanel:hover,#scanPanels:hover{background:#2c3b4e}
+#home{padding:0 22px 22px}
+#mainControl{display:flex;align-items:center;gap:14px;padding:17px 19px;background:linear-gradient(112deg,#253344,#1d2938);border:1px solid #ffffff0f;border-radius:18px}
+#mainControl.lit{background:linear-gradient(112deg,#38352e,#282c32);border-color:#eaba6333}
+#lampIcon,.tileIcon{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;border-radius:13px}
+#lampIcon{background:#ffffff10;color:#cbd9e9;width:46px;height:46px}
+#lampIcon ha-icon{--mdc-icon-size:26px}
+.lit #lampIcon{background:#ffcf771c;color:#ffd691}
+#mainControl b{font-size:17px}
+#lampState{color:#c3cdd9;font-size:13px}
+.lit #lampState{color:#ffdc9a}
+header+#panelAlias{margin:0 0 8px}
+#mainControl #relay{flex:none;margin:0 0 0 auto;display:flex;align-items:center;width:58px;height:34px;background:#53657a;padding:4px;border:none;border-radius:30px}
+#relay span{height:26px;width:26px;border-radius:50%;background:white;box-shadow:0 1px 3px #0005}
+#mainControl #relay[aria-checked=true]{background:var(--a)}
+#relay[aria-checked=true] span{margin-left:auto;background:#14332d}
+.homeTitle{margin:14px 0 9px}
+.homeTitle h2{font-size:18px;letter-spacing:-.25px}
+#connection{font-size:12px;color:var(--dim)}
+#connection:before{content:"";display:inline-block;width:7px;height:7px;background:#ffb19b;border-radius:50%;margin-right:7px;vertical-align:1px}
+#connection.online:before{background:var(--a)}
+#home nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0}
+#home [data-tab]{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;padding:16px;background:#1a2330;text-align:left;border:1px solid #ffffff0d;white-space:normal;border-radius:16px;gap:12px;--tint:var(--a);min-width:0}
+#home [data-tab]:is(:hover,:focus-visible){border-color:var(--tint);background:#222f3e}
+#home [data-tab]:is([data-tab=night],[data-tab=transitions],[data-tab=voice]){--tint:#bcb0ff}
+#home [data-tab]:is([data-tab=studio],[data-tab=leds]){--tint:#ffd08c}
+#home [data-tab]:is([data-tab=notices],[data-tab=device]){--tint:#90caff}
+#home .tileIcon{grid-area:1/1;background:color-mix(in srgb,var(--tint) 11%,transparent);color:var(--tint)}
+.tileIcon ha-icon{--mdc-icon-size:22px}
+#home [data-tab]>ha-icon{grid-area:1/2;color:#96a9be}
+.tileText{grid-area:2/1/3/3;min-width:0}
+.tileText b,.tileText small{display:block}
+.tileText b{font-size:16px;line-height:1.25;font-weight:630;letter-spacing:-.15px}
+.tileText small{margin-top:5px;font-weight:400;font-size:13px;line-height:1.36}
+.tileText output{font-size:12px;color:#ffce86}
+#pageBar,#endNav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 22px;border-top:1px solid var(--edge)}
+#pageBar{justify-content:flex-start;gap:15px}
+#pageBar button,#endNav button,.jump{display:flex;align-items:center;gap:4px;padding:9px 10px 9px 6px;flex-shrink:0;font-size:13px;color:var(--a)}
+.pageChoice{position:relative;max-width:100%;min-width:0}
+.pageChoice select{display:block;width:100%;field-sizing:content;max-width:100%;border:0;background:transparent;appearance:none;padding:6px 28px 6px 0;font-size:19px;font-weight:650;letter-spacing:-.3px;text-overflow:ellipsis}
+.pageChoice ha-icon{position:absolute;top:50%;right:0;transform:translateY(-50%);pointer-events:none;color:var(--dim)}
+.pageIntro{padding:0 22px 2px;color:var(--dim);font-size:13px}
+#endNav button,.jump{border:none;background:transparent;min-height:40px}
+section{padding:15px 22px 20px}
+#statusLine{display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:10px;z-index:5;gap:8px;background:#213b3a;color:#c7fff2;box-shadow:0 4px 16px #0004;border-radius:14px;font-size:14px;padding:5px 8px 5px 16px;margin:0 14px 12px;overflow-wrap:anywhere}
+#statusLine.error{background:#512e2c;color:#ffd9cc}
+#statusLine #msg{color:inherit}
+#dismiss{padding:6px;background:transparent;border:none}
+#paintActions{display:flex;gap:10px;margin-top:12px}
+#paintActions button{min-height:44px}
+#paintActions button:disabled{opacity:.55}
+
+#gestures .response{border-top:1px solid var(--edge);margin-top:12px}
+#gestures .response summary{padding:14px 0 0;color:var(--a);gap:8px;font-size:14px}
+#gestures .response summary ha-icon:last-child{margin-left:auto}
+#gestures .gestureRow>summary .hint{margin-top:2px}
+#gestures .gestureRow>summary b{font-size:15px}
+#gestures .gestureBody .wide{margin-top:4px}
+#gestures .gestureRow>summary>ha-icon,#gestures .response summary>ha-icon{flex-shrink:0}
+#gestures .gestureBody .gap{margin:8px 0}
+#gestures .gestureBody [id^=save],#saveScene,#speak{background:var(--a);color:#08241f}
+#gestures .gestureBody button[id^=save]:disabled,#speak:disabled{opacity:.55}
+#transitions .grid{margin-top:10px}
+#transitions .tag,.gestureLight .tag,.saveMode{font-size:13px;color:var(--a)}
+#night .grid{margin-top:0;gap:14px}
+#night .grid{align-items:center}
+#nightSelection,#nightMenu .pair{margin:10px 0}
+#nightSelection .tools{justify-content:flex-start}
+#transitions .directions{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.directions h3{margin:0;color:var(--a)}
+.directions select{min-width:0;max-width:65%}
+.directions [id^=tone]{max-width:100%}
+.directionTabs{display:none}
+@container(max-width:720px){
+ .directionTabs{display:flex;gap:6px;margin-top:16px}
+ .directionTabs button{flex:1;padding:12px 4px;font-size:13px}
+ .directionTabs button[aria-pressed=true]{background:var(--a);color:#101820}
+ #transitions .directions{grid-template-columns:minmax(0,1fr)}
+ .directions [data-current=false],.directions h3{display:none}
+}
+#studio .fields select{max-width:100%;width:100%}
+#studio #destination{min-width:0}
+#studio #sceneStatus,#nightHint{color:var(--a)}
+#studio #saveBox h3{margin-bottom:6px}
+#studio #archive{margin:0 0 16px}
+#studio #saveScene{min-height:46px}
+#voice button:disabled{opacity:.55}
+#voice #speechVol{margin:4px 0}
+#voice #talk .row{align-items:stretch}
+#voice #silence{max-width:100px}
+#device .box{overflow-wrap:anywhere}
+#device .grid{gap:14px}
+#device .info a{display:block;margin:8px 0}
+#device summary,#soundShelf summary,#archive summary{cursor:pointer}
+#nightMenu #saveNight:disabled{opacity:.5}
+#home .tileText small,.pageIntro,.hint{line-height:1.45}
+.hint{font-size:13px}
+@container(max-width:720px){
+ #home nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home nav [data-tab]{padding:13px;gap:10px}
+ #home nav [data-tab]:last-child{grid-column:span 2;display:flex}
+ #home nav [data-tab]:last-child>ha-icon{margin-left:auto}
+ #home .tileText small{font-size:12px}
+ .grid>*{min-width:0}
+}
+@container(max-width:550px){
+ #home{padding:0 12px 12px}
+ header{padding:12px 13px}
+ #unitPicker{font-size:17px}
+ #home nav{display:block;background:#1a2330;border-radius:16px}
+ #home nav [data-tab]:nth-child(n){display:flex;width:100%;align-items:center;gap:12px;padding:12px;border-radius:0;border:none;border-bottom:1px solid #ffffff0e;background:transparent}
+ #home nav [data-tab]:last-child{border-bottom:none}
+ #home nav [data-tab]>ha-icon{margin-left:auto;flex-shrink:0}
+ #home nav [data-tab]:hover{background:#ffffff05}
+ #home .tileIcon{width:36px;height:36px}
+ #home .tileText small{margin-top:2px;font-size:12px}
+ #home .tileText b{font-size:15px}
+ #mainControl{padding:13px 14px;gap:10px}
+ #mainControl b{font-size:15px}
+ #mainControl #lampIcon{width:38px;height:38px}
+ .homeTitle{margin:7px 3px 5px}
+ .homeTitle h2{font-size:16px}
+ #pageBar,#endNav{padding:10px 12px;gap:10px}
+ .pageIntro{padding:0 14px}
+ .pageChoice select{font-size:16px;letter-spacing:-.3px}
+ section{padding:14px 12px}
+ #gestures .gestureRow>summary{gap:8px;padding:12px}
+ #gestures .response summary{font-size:13px}
+ #gestures .gestureBody{padding:10px 12px 14px}
+ #voice #silence{max-width:72px}
+ #nightSelection .tools{justify-content:center}
+ #studio #library{font-size:13px}
+ #homeButton{font-size:13px}
+ .line select{max-width:65%}
+ #nightMenu{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#overrideHint{color:#ffd49f}
+.center>ha-icon{align-self:center}
+#gestures .response summary{padding:12px 0;min-height:44px;color:#e3eef8;font-size:14px}
+#gestures .response summary small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:12px}
+#gestures .response>summary>ha-icon{color:var(--a)}
+#gestures .response[open]{padding-bottom:10px}
+#gestures .feedbackHeading{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600;padding:8px 0}
+#gestures .feedbackHeading small{font-weight:400}
+#gestures [id^=eventHelp] summary{font-size:13px;color:var(--a);padding:4px 0;min-height:32px}
+#gestures [id^=eventHelp] code{overflow-wrap:anywhere;user-select:all;font-size:12px}
+#gestures #localOnly{margin:12px 0 0}
+#gestures #lastSwipe:empty{display:none}
+#studio .shelf{margin-bottom:10px}
+.related{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+#nightSides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#nightSides button{min-height:40px;padding:5px}
+#nightMenu #nightSelection>.bar:last-child{display:none}
+#nightCount{font-variant-numeric:tabular-nums}
+#apply[disabled]{color:#aab8c7;background:#253142;opacity:1}
+#gestures .response .line{flex-wrap:wrap}
+#gestures .response .line button{flex:auto}
+@container(max-width:370px){
+ #paintActions,.palette{gap:5px}
+ #paintActions button{font-size:13px;padding:8px}
+ #studio #sceneName,#studio #destination,.tx16 input{font-size:14px}
+ #pageBar #homeButton{padding-inline:6px}
+ #pageBar .pageChoice select{font-size:15px}
+ #mainControl{padding-inline:10px}
+ #home .tileText small{font-size:12px}
+}
 </style><ha-card>
  <header><div class="unitHead"><div class="eyebrow" id="panelId"></div>
  <select id="unitPicker" aria-label="Выбрать выключатель"></select></div>
  <button id="editPanel" aria-label="Название выключателя" title="Название в карточке">${icon("pencil-outline")}</button>
  <button id="scanPanels" aria-label="Обновить список" title="Обновить список">${icon("refresh")}</button>
- <button id="relay"></button></header>
+ </header>
  <div id="panelAlias" hidden><label for="aliasText">Название в моей карточке</label>
  <div class="row"><input id="aliasText" maxlength="42" placeholder="Например, спальня"><button id="aliasSave">Сохранить</button></div>
  <p class="hint">Оставь пустым для имени из Home Assistant.</p></div>
- <nav><button data-tab="leds" class="active">Подсветка</button><button data-tab="studio">Анимации</button><button data-tab="transitions">Переходы</button><button data-tab="gestures">Жесты</button><button data-tab="feedback">Звук</button><button data-tab="notices">Уведомления</button><button data-tab="device">Ещё</button></nav>
- <fieldset id="controls"><section id="leds"><details class="box gap tx16" id="nightMenu"><summary>День и ночь</summary>
-<p class="hint">Днём работают твои обычные профили. Ночью можно приглушить подсветку и звуки. Время московское.</p>
+ <div id="home">
+  <div id="mainControl">
+   <div id="lampIcon">${icon("lightbulb-outline")}</div>
+   <div><b>Основной свет</b><div id="lampState" aria-live="polite">Подключение…</div></div>
+   <button id="relay" aria-label="Основной свет" role="switch" aria-checked="false" disabled><span></span></button>
+  </div>
+  <div class="line homeTitle"><h2>Настройки</h2><span id="connection" role="status">Подключение…</span></div>
+  <nav aria-label="Настройки выключателя">${pages.map(([id,title,ico,help])=>`<button data-tab="${id}"><span class="tileIcon">${icon(ico)}</span><span class="tileText"><b>${title}</b><small id="info_${id}">${help}</small><output id="badge_${id}" hidden></output></span>${icon("chevron-right")}</button>`).join("")}</nav>
+ </div>
+ <div id="pageBar" hidden>
+  <button class="outline" id="homeButton">${icon("chevron-left")} Меню</button>
+  <label class="pageChoice"><select id="pageSelect" aria-label="Перейти в другой раздел">${pages.map(([id,title])=>`<option value="${id}">${title}</option>`).join("")}</select>${icon("chevron-down")}</label>
+ </div>
+ <p class="pageIntro" id="pageIntro" hidden></p>
+ <fieldset id="controls"><section id="night" hidden><div class="box tx16" id="nightMenu">
 <label class="line">Ночной режим по времени<input type="checkbox" id="nightOn"></label>
 <div id="nightFields" hidden><div class="pair"><label>Начало<input type="time" id="nightStart"></label><label>Конец<input type="time" id="nightEnd"></label></div>
-<label>Ночная яркость · <output id="dimOut"></output><input type="range" min="0" max="100" id="dim"></label>
-<label>Громкость ночью, не выше · <output id="quietOut"></output><input type="range" min="0" max="100" id="quiet"></label>
-<label class="line">Свой цвет при выключенном свете<input type="checkbox" id="overrideNight"></label>
-<label id="nightPicker">Цвет ночника<input type="color" id="nightColor"></label></div>
-<label class="line">Плавно подсветить при касании<input type="checkbox" id="wake"></label>
+<label>Яркость подсветки ночью · <output id="dimOut"></output><input type="range" min="0" max="100" id="dim"></label>
+<label>Максимальная громкость ночью · <output id="quietOut"></output><input type="range" min="0" max="100" id="quiet"></label>
+<label class="line">Ночник при выключенном свете<input type="checkbox" id="overrideNight"></label>
+<label id="nightPicker">Цвет ночника<input type="color" id="nightColor"></label>
+<div id="nightSelection" hidden>
+ <div class="bar"></div>
+ <div class="grid">
+  <div class="map" id="nightMap"><div class="center">${icon("weather-night")}<b id="nightCount"></b><small>Светодиоды ночника</small></div></div>
+  <div><b>Где будет светить ночник</b>
+   <p class="hint">Нажми «Снять все», затем выбери нужные точки или стороны.</p>
+   <div class="tools" id="nightSides"></div>
+   <p class="hint" id="nightStatus"></p>
+  </div>
+ </div>
+ <div class="bar"></div>
+</div></div>
+<div class="bar"></div><h3>В любое время суток</h3><label class="line">Подсвечивать при касании<input type="checkbox" id="wake"></label>
 <label>Яркость уведомлений · <output id="noticeLevelOut"></output><input type="range" min="0" max="100" id="noticeLevel"></label>
-<button id="saveNight" class="wide">Сохранить настройки</button><p class="hint" id="nightHint"></p></details>
+<button id="saveNight" disabled class="wide">Сохранить настройки</button>
+<button id="nightReset" class="outline wide" hidden>Отменить правки</button><p class="hint" role="status" id="nightHint"></p></div></section>
+ <section id="leds" hidden>
  <div class="group"><button id="off">Свет выключен</button><button id="on">Свет включён</button></div>
- <p class="hint" style="text-align:center">Выбор режима не переключает свет. Точка показывает активный режим.</p>
+ <p class="hint" style="text-align:center">Точка отмечает текущий профиль. Выбор профиля не переключает свет.</p>
  <div class="grid"><div>
- <div class="map" id="map"><div class="center">${icon("gesture-tap")}<b id="target"></b><small id="live"></small><button id="base">Снять выбор</button></div></div>
+ <div class="map" id="map"><div class="center">${icon("gesture-tap")}<b id="target"></b><small id="live"></small><button id="base">К общему цвету</button></div></div>
  <div class="tools" id="parts"></div>
  <div class="hint" id="selected">Выбери точки на схеме или сторону</div>
  </div><div class="box">
@@ -1144,19 +1653,21 @@ nav{flex-wrap:wrap;gap:6px}
  <div class="line"><label for="color">Цвет</label><div class="row"><code id="hex"></code><input type="color" id="color"></div></div>
  <div class="palette" id="palette"></div>
  ${slider("level","Яркость",1)}
- <div class="hint" id="explain"></div>
- <div class="row gap"><button id="inherit" class="outline compact">Общий цвет</button><button class="primary grow" id="apply">Применить</button></div>
- <div class="bar"></div><label class="line">Анимация<select class="compact" id="effect"></select></label>
+ <div class="hint" id="explain"></div><p class="hint" id="overrideHint" hidden></p>
+ <div id="paintActions"><button class="outline" id="cancelPaint" hidden>Отменить</button><button class="primary grow" id="apply">Применить</button></div>
+ <button id="inherit" class="outline wide compact">Вернуть общий цвет и яркость</button>
+ <button id="undo" class="outline wide compact" hidden>Отменить последнюю правку точек</button>
+ <div class="bar"></div><label class="line">Эффект профиля<select class="compact" id="effect"></select></label>
  <div class="hint" id="fxHint"></div>
  <div id="tempo">${slider("speed","Скорость эффекта",10,300,5)}</div>
- <button id="create" class="wide">Создать анимацию</button>
- <button id="undo" class="outline wide compact">Отменить последнее изменение LED</button>
+ <p class="hint">Эффект и скорость меняются сразу.</p><button id="create" class="wide">Открыть студию анимаций</button>
+
  </div></div></section>
  <section id="studio" hidden>
-<div class="line"><h3 style="margin:0">Анимации</h3><span id="draft"></span></div>
+<div class="line"><h3 style="margin:0">Мои анимации</h3><span id="draft"></span></div>
 <div class="shelf row"><select id="library" aria-label="Сохранённые анимации" class="grow"></select><button id="openScene">Открыть</button></div>
 <details id="archive" class="box">
-<summary>Библиотека HA и файлы</summary>
+<summary>Копии, импорт и экспорт</summary>
 <p class="hint">В выключателе 16 мест. Библиотека хранится отдельно в твоём профиле HA. Чтобы изменить имя или сделать копию, открой анимацию, измени название и выбери, куда сохранить.</p>
 <div class="row shelf"><select id="book" class="grow" aria-label="Библиотека HA"></select><button id="loadBook">Открыть</button></div>
 <div class="bookTools"><button id="toBook">В библиотеку</button><button id="duplicate">Создать копию</button><button id="exportOne">Скачать JSON</button><button id="importOne">Из файла</button><button id="removeBook">Удалить из HA</button><button id="removeSlot">Очистить место</button></div>
@@ -1178,7 +1689,7 @@ ${slider("durationFrame","До следующего кадра",100,10000,50)}
 <button id="blank" class="outline wide">Начать с чистого кадра</button></div>
 </div>
 <div class="panelTools"><div id="mini" aria-hidden="true"></div>
-<div id="motions"><h3>Движение</h3><div id="moves"></div><div hidden><select id="template"><option value="">Выбери шаблон</option><option>Полярное сияние</option><option>Комета</option><option>Закат</option><option>Морской прилив</option><option>Чистый кадр</option><option>Озеро</option><option>Метеор</option><option>Дыхание</option><option>Радуга</option><option>Две волны</option></select></div></div>
+<div id="motions"><h3>Шаблон движения</h3><div id="moves"></div><div hidden><select id="template"><option value="">Выбери шаблон</option><option>Полярное сияние</option><option>Комета</option><option>Закат</option><option>Морской прилив</option><option>Чистый кадр</option><option>Озеро</option><option>Метеор</option><option>Дыхание</option><option>Радуга</option><option>Две волны</option></select></div></div>
 <div class="box toolsBox">
 <div class="line"><strong>Цвета анимации</strong><button id="revertColors" class="outline compact">Сбросить</button></div>
 <div id="allColors">
@@ -1186,7 +1697,7 @@ ${slider("durationFrame","До следующего кадра",100,10000,50)}
 <div id="colorTools">
 <div class="line"><label class="row"><input type="color" id="headColor" value="#42dacc"><span id="headText">Цвет</span></label>
 <label id="tailPair" class="row" hidden>Тусклые<input type="color" id="tailColor" value="#5637ff"></label>
-<button id="colorize">Применить</button></div>
+<button id="colorize">Перекрасить</button></div>
 <div class="palette" id="quickColors"></div>
 </div>
 <div id="hueTools" hidden>${slider("hue","Сдвиг оттенка", -180,180,1)}</div>
@@ -1202,42 +1713,67 @@ ${slider("rate","Скорость",25,300,5)}
 <div class="box gap" id="saveBox"><h3>Сохранить на выключателе</h3>
 <div class="fields"><label>Название<input id="sceneName" placeholder="Название" maxlength="30"></label>
 <label>Куда сохранить<select id="slot"></select></label>
-<label>Где использовать<select id="destination"><option value="">Только сохранить</option><option value="fx1">Свет включён</option><option value="fx0">Свет выключен</option><option value="transition1">При включении</option><option value="transition0">При выключении</option></select></label></div>
+<label>Где использовать<select id="destination"><option value="">Только сохранить</option><optgroup label="Постоянная подсветка"><option value="fx1">Пока свет включён</option><option value="fx0">Пока свет выключен</option></optgroup><optgroup label="Короткий переход"><option value="transition1">В момент включения</option><option value="transition0">В момент выключения</option></optgroup><optgroup label="Жесты">${gestures.map(dir=>`<option value="transition${gestureSlots[dir]}" disabled>${directionName[dir]}</option>`).join("")}</optgroup></select></label></div>
+<p id="destHint" class="hint"></p>
 <button id="saveScene" class="wide">Сохранить</button><div class="hint" id="sceneStatus" role="status"></div>
 </div>
 <details class="box" id="assigned"><summary>Текущие анимации подсветки</summary><label class="line">Свет выключен<select id="assign0"></select></label><label class="line">Свет включён<select id="assign1"></select></label>
 <p class="hint">Изменения применяются сразу. Яркость и скорость каждого профиля можно менять в «Подсветке».</p></details>
 </section>
 <section id="transitions" hidden>
-<h3>Эффекты переключения</h3>
-<p class="hint">Выбери, что показать при переключении света. Затем вернётся обычная подсветка. Настройки сохраняются сразу.</p>
-<div class="grid">${[1,0].map(i=>`<div class="box">
-<div class="line"><h3>${i?"При включении":"При выключении"}</h3><span class="tag" id="total${i}"></span></div>
-<label class="line">Пресет<select id="transition${i}" aria-label="Пресет ${i?'включения':'выключения'}"></select></label>
-<div class="bar"></div>
-<fieldset id="timing${i}">
-${slider("hold"+i,"Длительность",100,15000,100)}
-${slider("fade"+i,"Плавный возврат",0,5000,50)}
-<div class="track"><span id="blend${i}"></span></div>
-${slider("intensity"+i,"Яркость эффекта",1,100,1)}
-<button class="wide" id="test_transition${i}">Проверить на панели</button>
-</fieldset></div>`).join("")}</div>
-<p class="hint gap">Время возврата прибавляется к длительности. При 0 с профиль вернётся сразу. Проверка меняет только подсветку и возвращает текущий профиль.</p>
-<button id="goStudio" class="outline wide">Создать анимацию</button>
+<div class="saveMode">${icon("check-circle-outline")} Изменения сохраняются сразу</div>
+<div class="box">
+${toggle("audio","Звук при касании")}${toggle("remote","Звук при управлении из HA")}${toggle("motor","Вибрация при касании")}
+<p id="relayPulseTip" class="hint"></p>
+<details class="gap"><summary>Общая громкость и вибрация</summary>
+<p class="hint">Эти значения действуют для переходов без своих настроек. Ночью действует ограничение из раздела «День и ночь».</p>
+${slider("volume","Общая громкость")}${strengthControl("relay")}${slider("duration","Длительность",10,120,5)}
+<button class="wide outline" id="buzz">Проверить общую вибрацию</button></details></div>
+<p class="hint" id="emptyScenes" hidden>Пока нет анимаций. Открой студию ниже, выбери шаблон и сохрани его на выключателе.</p>
+<div class="directionTabs">${[1,0].map(i=>`<button class="outline" aria-pressed="${!!i}" id="dir${i}">${i?"При включении":"При выключении"}</button>`).join("")}</div>
+<div class="grid directions">${[1,0].map(i=>`<div class="box" id="direction${i}" data-current="${!!i}">
+<h3>${i?"При включении":"При выключении"}</h3>
+<div id="previewGroup${i}" hidden>
+<button type="button" class="wide gap" id="previewAll${i}" aria-label="Проверить весь переход · ${i?"Включение":"Выключение"}">Проверить весь переход</button>
+<small>Звук, вибрация и подсветка без переключения света.</small>
+<div class="bar"></div></div>
+<label for="tone${i}" class="line">Звук</label>
+ <select class="wide" style="width:100%;min-width:0" id="tone${i}" aria-label="Сигнал · ${i?"При включении":"При выключении"}"></select>
+ <div id="relayVolBox${i}" hidden>
+ ${slider("relayVol"+i,"Громкость")}
+ <div class="line"><small id="volSource${i}"></small><button class="outline compact" id="volReset${i}">Вернуть общую</button></div>
+ </div>
+ <button class="wide outline" id="listen${i}">Послушать на панели</button>
+ <div class="hint" id="saved${i}"></div>
+ <details><summary>Свой файл</summary>
+ <p class="hint">WAV, MP3 или другой формат браузера до 8 МБ. Сохранятся первые 1,5 с. После загрузки сигнал станет активным.</p>
+ <input type="file" id="file${i}" accept="audio/*,.wav,.mp3" style="width:100%;margin:16px 0">
+ <button class="wide" id="upload${i}">Загрузить в выключатель</button>
+
+ <button class="wide outline compact" id="reset${i}">Удалить свой файл</button></details>
+ <div class="hint" role="status" id="progress${i}"></div>
+<div id="relayPulseBox${i}" hidden><div class="bar"></div>
+<label class="line">Вибрация<select id="relayPulsePattern${i}" aria-label="Вибрация · ${i?"При включении":"При выключении"}"></select></label>
+<div id="relayPulseControls${i}">${slider("relayPulseStrength"+i,"Сила вибрации")}
+<div id="relayPulseLength${i}">${slider("relayPulseDuration"+i,"Длительность импульса",10,120,5)}</div></div>
+<p id="relayPulseHint${i}" class="hint"></p>
+<button type="button" class="outline wide" id="relayPulseTest${i}">Проверить только вибрацию</button></div>
+<div class="bar"></div>${transitionFields(i,"Подсветка")}</div>`).join("")}</div>
+<p class="hint gap">Время возврата прибавляется к длительности. При 0 с профиль вернётся сразу. После анимации вернётся обычная подсветка.</p>
+<button id="goStudio" class="outline wide">Открыть студию анимаций</button>
+
 </section>
 ${gestureFields()}
-<section id="feedback" hidden><div class="grid">
- <div class="box"><h3>${icon("volume-high")}　Звук</h3>${toggle("audio","При касании")}${toggle("remote","При управлении из HA")}<div class="bar"></div>${slider("volume","Громкость")}<button class="wide" id="beep">Проверить звук</button></div>
- <div class="box"><h3>${icon("vibrate")}　Вибрация</h3>${toggle("motor","При касании")}<div class="bar"></div>${slider("duration","Длительность",10,120,5)}<button class="wide" id="buzz">Проверить вибрацию</button></div></div>
- <div class="box gap" id="talk">
- <div class="line"><h3 style="margin:0">Объявления HA</h3><output id="speaking"></output></div>
+ <section id="voice" hidden><div class="box" id="talk">
+ <div class="line"><h3 style="margin:0">Произнести текст</h3><output id="speaking"></output></div>
  <p class="hint">Русская речь · Google Translate. Текст отправляется в сервис озвучки только по кнопке. Не вводи конфиденциальные данные.</p>
  <textarea id="phrase" rows="2" maxlength="240" aria-label="Текст объявления" placeholder="Например, стирка завершена" style="resize:vertical;width:100%;margin-top:12px;padding:12px;font:inherit;color:inherit;border:1px solid #ffffff26;background:#101721;border-radius:12px"></textarea>
- ${slider("speechVol","Речь и уведомления")}
- <div class="row"><button id="speak" class="wide">Произнести</button><button id="silence" class="wide outline">Стоп</button></div><div class="hint" id="ttsHint" role="status"></div>
+ ${toggle("mutePlayer","Без звука")}
+ ${slider("speechVol","Общая громкость плеера")}
+ <div class="row"><button id="speak" class="wide">Произнести на панели</button><button id="silence" class="wide outline">Стоп</button></div><div class="hint" id="ttsHint" role="status"></div>
  <details class="gap"><summary>Пример для автоматизации</summary><pre id="sampleTTS" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text"></pre></details>
  </div>
- <details class="box gap tx16" id="soundShelf"><summary>Библиотека звуков HA</summary>
+ <details class="box gap tx16" id="soundShelf"><summary>Загрузить файл и открыть библиотеку HA</summary>
 <p class="hint">Здесь хранятся записи для уведомлений. Для обычных касаний выбери фрагмент до 1,5 секунды.</p>
 <label>Мои записи<select id="sounds"></select></label>
 <div class="pair"><button id="openSound">Открыть запись</button><button id="deleteSound">Удалить из HA</button></div>
@@ -1247,23 +1783,13 @@ ${gestureFields()}
 <div class="pair"><label>Начало, с<input id="cutFrom" type="number" min="0" step="0.01"></label><label>Конец, с<input id="cutTo" type="number" min="0" step="0.01"></label></div>
 <button class="wide" id="playCut">Послушать фрагмент здесь</button><button class="wide" id="addSound">Сохранить фрагмент в HA</button>
 <div class="pair"><button id="cut0">На выключение</button><button id="cut1">На включение</button></div></div>
-<p class="hint" id="soundHint" role="status"></p></details><details id="tones" class="box gap" open><summary>Звуки включения и выключения</summary>
- <p class="hint">Выбери один из семи звуков Sonoff или загрузи свой. Выбор сохраняется на выключателе. При смене сигнала твой файл остаётся доступен.</p>
- <div class="grid">${["При выключении","При включении"].map((label,i)=>`<div class="box"><h3>${label}</h3>
- <select class="wide" style="width:100%;min-width:0" id="tone${i}" aria-label="Сигнал · ${label}"></select>
- <button class="wide outline" id="listen${i}">Проверить на панели</button>
- <div class="hint" id="saved${i}"></div>
- <details><summary>Свой файл</summary>
- <p class="hint">WAV, MP3 или другой формат браузера до 8 МБ. Сохранятся первые 1,5 с. После загрузки сигнал станет активным.</p>
- <input type="file" id="file${i}" accept="audio/*,.wav,.mp3" style="width:100%;margin:16px 0">
- <button class="wide" id="upload${i}">Загрузить в выключатель</button>
-
- <button class="wide outline compact" id="reset${i}">Удалить свой файл</button></details>
- <div class="hint" role="status" id="progress${i}"></div></div>`).join("")}</div></details></section></fieldset>
+<p class="hint" id="soundHint" role="status"></p></details></section>
  <section id="notices" hidden>
-<div class="box tx16"><h3>Уведомления</h3>
+ <details id="legacyPower" class="box gap" hidden><summary>Вибрация старых уведомлений</summary>${strengthControl("notice")}</details>
+ <div class="group" id="noticeTabs"><button id="noticeView" class="active">Уведомление</button><button id="timerView">Таймер</button></div>
+<div class="box tx16 gap" id="noticeForm"><h3>Сигнал для автоматизации</h3>
 <div class="row"><select id="savedNotice" aria-label="Мои уведомления" class="grow"><option value="">Новое уведомление</option></select><button id="delNotice" hidden>Удалить</button></div>
-<p class="hint">Начни с примера или собери свой сигнал. Основной свет не изменится.</p>
+<p class="hint">Примеры заполняют форму без запуска сигнала.</p>
 <div class="examples"><button data-eg="0">Звонок</button><button data-eg="1">Протечка</button><button data-eg="2">Стирка</button><button data-eg="3">Нет сети</button><button data-eg="4">Рассвет</button></div>
 <label>Название<input id="noticeName" maxlength="50" value="Звонок в дверь"></label>
 <div class="pair"><label>Подсветка<select id="kind"><option>Без подсветки</option><option>Ровный свет</option><option>Дыхание</option><option>Мигание</option><option>Обратный отсчёт</option><option>Рассвет</option><option>Анимация</option></select></label>
@@ -1273,31 +1799,52 @@ ${gestureFields()}
 <label>Звук<select id="chime"><option value="0">Без звука</option><option value="speech">Произнести текст</option><option value="file">Из библиотеки HA</option></select></label>
 <label hidden id="speechLine">Что произнести<input id="words" maxlength="240" placeholder="Стирка завершена"></label>
 <label hidden id="fileLine">Запись<select id="track"></select></label>
-<div id="noticeSoundLevel">${slider("noticeVol","Громкость уведомлений")}<div class="hint" id="noticeMute"></div></div><label class="line">Вибрация<input type="checkbox" id="noticeBuzz"></label>
+<div id="noticeSoundLevel"><div id="noticeGain">${slider("noticeVol","Громкость сценария")}<p class="hint" id="oldVolume" hidden>Сейчас используется общая громкость. Сохрани сценарий, чтобы назначить ему отдельную.</p></div><div class="hint" id="noticeMute"></div></div><label class="line">Вибрация<input type="checkbox" id="noticeBuzz"></label>
+<div id="noticePower" hidden>
+<label>Рисунок вибрации<select id="noticePattern">${noticePatterns.map((name,i)=>`<option value="${i+1}">${name}</option>`).join("")}</select></label>
+${slider("noticeStrength","Сила вибрации")}
+<p id="noticeMotorHint" class="hint"></p>
+<p id="noticeLegacyHint" class="hint" hidden>Сейчас действует общая сила. После сохранения у этого сценария будет своя настройка.</p>
+<button type="button" class="outline wide" id="tryNoticeMotor">Проверить только вибрацию</button></div>
+<p class="hint" id="noticeLegacy" hidden>Для выбора рисунка и силы обнови прошивку с поддержкой ШИМ.</p>
 <div class="pair"><button id="tryNotice">Проверить на панели</button><button id="stopNotice">Остановить</button></div>
-<button id="saveNotice" class="wide">Сохранить в HA</button><p class="hint" id="noticeHint" role="status">После сохранения выбери этот сценарий в действиях автоматизации HA.</p></div>
-<div class="box gap tx16"><h3>Таймер на контуре</h3><p class="hint">Контур гаснет по кругу. По окончании вернётся обычная подсветка.</p>
+<button id="saveNotice" class="wide">Сохранить сценарий в HA</button><p class="hint" id="noticeHint" role="status">После сохранения выбери этот сценарий в действиях автоматизации HA.</p></div>
+<div class="box gap tx16" id="timerForm" hidden><h3>Таймер на контуре</h3><p class="hint">Контур гаснет по кругу. По окончании вернётся обычная подсветка.</p>
 <div class="pair"><label>Минуты<input type="number" id="timerMin" min="1" max="1440" value="5"></label><label>Цвет<input id="timerColor" type="color" value="#28c6ef"></label></div>
 <div class="pair"><button id="startTimer">Запустить</button><button id="cancelTimer">Отменить</button></div><div class="hint" id="timerHint"></div></div></section><section id="device" hidden><details open class="box tx16"><summary>Состояние выключателя</summary><div class="hint">TX Ultimate Card · v${cardVersion}</div><div id="health" class="txstats"></div></details>
 <details class="box gap tx16"><summary>Резервная копия</summary>
-<p class="hint">Сохраняет профили, анимации, звуки, расписание и уведомления. Свет и подключение к Wi-Fi не меняются. Файл может содержать личные записи.</p>
+<p class="hint">В копию входят профили, анимации, звуки реле, записи из HA, расписание и уведомления. Сила вибрации сохраняется. Остальные настройки жестов, их звуки и автоматизации в копию не входят. Файл может содержать личные записи.</p>
 <button class="wide" id="makeCopy">Скачать копию</button>
 <input hidden id="copyFile" type="file" accept=".json,application/json"><button class="wide outline" id="loadCopy">Восстановить из файла</button>
 <div id="copyHint" class="hint" role="status"></div></details><div class="grid"><div class="box"><h3>Диагностика касаний</h3><div class="stats" id="counters"></div><button id="zero" class="wide">Начать отсчёт</button><p class="hint">Сброс только для этой карточки. Серия без новых сообщений означает, что прошивка не получила распознанных кадров панели.</p></div>
- <div class="box info"><h3>Память ESP32</h3><div id="heapReport" class="hint"></div><div class="bar"></div><h3>Как настроить контур</h3><p>Точка у профиля отмечает активный. Выбор профиля не переключает свет. Схема показывает сохранённый рисунок до анимации.</p><p>Нажимай номера для выбора нескольких LED. «Общий цвет» убирает индивидуальные цвета. Яркость точек умножается на яркость профиля.</p><p>«Снять выбор» снимает выделение. Его общий цвет виден на точках без личных настроек.</p><a href="/config/devices/device/1a125d8ade7065cdf44cefa87e44789c">Открыть устройство в HA ↗</a></div></div></section>
- <footer class="line"><span id="msg" role="status"></span><span>28 LED</span></footer></ha-card>`;
+ <div class="box info"><h3>Память ESP32</h3><div id="heapReport" class="hint"></div><div class="bar"></div><a id="openDevice">Открыть устройство в HA ↗</a></div></div></section>
+ </fieldset>
+ <div id="endNav" hidden><button data-go="home">${icon("arrow-left")} Все настройки</button><button id="toTop">Наверх ${icon("arrow-up")}</button></div>
+ <footer id="statusLine" hidden><span id="msg" role="status" aria-live="polite"></span><button aria-label="Скрыть сообщение" id="dismiss">${icon("close")}</button></footer></ha-card>`;
  const $=this.$;
+ $("openDevice").href="/config/devices/device/"+encodeURIComponent(c.unit.id);
  setupSwipes(this);
- this.shadowRoot.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{this.shadowRoot.querySelectorAll("nav button").forEach(v=>{v.classList.toggle("active",b===v);$(v.dataset.tab).hidden=b!==v});if(b.dataset.tab==="gestures")this.drawSwipes(true);if(b.dataset.tab==="notices")this.openNotices();if(b.dataset.tab==="studio")this.preview()});
+ this.page="home";
+ $("homeButton").onclick=()=>this.navigate("home");
+ $("pageSelect").onchange=()=>this.navigate($("pageSelect").value);
+ $("toTop").onclick=()=>this.scrollIntoView({block:"start"});
+ $("dismiss").onclick=()=>$("statusLine").hidden=true;
+ for(const el of this.shadowRoot.querySelectorAll("[data-tab],[data-go]")){
+   el.onclick=()=>this.navigate(el.dataset.tab||el.dataset.go)
+ }
  const add=(parent,txt,fn)=>{const b=document.createElement("button");b.textContent=txt;b.onclick=fn;$(parent).append(b);return b};
  this.dots=all.map(i=>{let s=sides.findIndex(a=>a.includes(i)),k=sides[s].indexOf(i)+2;
  const b=add("map","",()=>{const set=new Set(this.sel);set.has(i)?set.delete(i):set.add(i);this.choose(set)});
- b.className="led";b.style.gridArea=[1,k,9,k][s]+" / "+[k,9,k,1][s];b.title="LED "+i+" · "+names[s];b.innerHTML="<span>"+String(i).padStart(2,"0")+"</span>";return b});
+ b.className="led";b.style.gridArea=[1,k,9,k][s]+" / "+[k,9,k,1][s];b.title="Точка "+i+" · "+names[s];b.setAttribute("aria-label",b.title);b.innerHTML="<span>"+String(i).padStart(2,"0")+"</span>";return b});
  this.parts=[all,...sides].map((a,i)=>add("parts",["Все 28",...names][i],()=>this.choose(new Set(a))));
- this.colors=["#ff5868","#ff922e","#ffd679","#fffdfa","#2ae3ac","#268cff","#965aff","#fc55c5"].map(c=>{let b=add("palette","",()=>{$("color").value=c;this.change("rgb")});b.className="swatch";b.title=c;b.style.setProperty("--c",c);return b});
+ this.colors=["#ff5868","#ff922e","#ffd679","#fffdfa","#2ae3ac","#268cff","#965aff","#fc55c5"].map(c=>{let b=add("palette","",()=>{$("color").value=c;this.change("rgb")});b.className="swatch";b.title=c;b.setAttribute("aria-label","Цвет "+c);b.style.setProperty("--c",c);return b});
  this.refreshStudio=studio(this,add);this.refreshExtras=extras(this);$("create").onclick=$("goStudio").onclick;
  this.voice=this.cfg.voice||"tts.google_translate_ru_com";
  $("sampleTTS").textContent=["action: tts.speak","target:","  entity_id: "+this.voice,"data:","  media_player_entity_id: "+this.id("speech"),'  message: "Стирка завершена"'].join("\n");
+ $("mutePlayer").onchange=()=>{
+   const is_volume_muted=$("mutePlayer").checked;
+   this.run(()=>this.send("speech","volume_mute",{is_volume_muted}))
+ };
  $("speechVol").oninput=()=>$("speechVolVal").textContent=$("speechVol").value+"%";
  $("speechVol").onchange=()=>{const volume_level=Number($("speechVol").value)/100;this.run(()=>this.send("speech","volume_set",{volume_level}))};
  $("phrase").oninput=()=>this.draw();
@@ -1308,7 +1855,10 @@ ${gestureFields()}
  for(const [i,id] of ["off","on"].entries())$(id).onclick=()=>this.choose(new Set(),i);
  $("color").oninput=()=>this.change("rgb");$("level").oninput=()=>this.change("v");$("enabled").onchange=()=>this.change("on");
  $("apply").onclick=()=>this.run(()=>this.apply());
- $("inherit").onclick=()=>this.run(()=>this.patch(()=>null));
+ $("cancelPaint").onclick=()=>{this.changes={};this.draw()};
+ $("inherit").onclick=()=>{
+  if(confirm("Сбросить цвет и яркость выбранных точек до общих настроек профиля?"))this.run(()=>this.patch(()=>null))
+ };
  $("undo").onclick=()=>this.run(()=>this.patch(i=>this.undo.before[i+1],true));
  $("speed").oninput=()=>$("speedVal").textContent=$("speed").value+"%";
  $("speed").onchange=()=>{const k="speed"+this.bank,value=Number($("speed").value);this.run(async()=>{await this.send(k,"set_value",{value});await this.wait(()=>Number(this.state(k))===value)})};
@@ -1330,8 +1880,88 @@ ${gestureFields()}
  $("relay").onclick=()=>this.run(()=>this.send("relay","toggle"));
  for(const k of ["audio","motor","remote"])$(k).onchange=()=>{const action=$(k).checked?"turn_on":"turn_off";this.run(()=>this.send(k,action))};
  for(const k of ["volume","duration"]){$(k).oninput=()=>$(k+"Val").textContent=$(k).value+(k==="volume"?"%":" мс");$(k).onchange=()=>{const value=Number($(k).value);this.run(()=>this.send(k,"set_value",{value}))}}
- for(const k of ["beep","buzz"])$(k).onclick=()=>this.run(()=>this.send(k,"press"));
+ for(const key of strengthKeys){
+  const input=$(key);
+  input.oninput=()=>$(key+"Val").textContent=input.value+"%";
+  input.onchange=()=>{
+   const value=Number(input.value);
+   this.run(async()=>{
+    await this.send(key,"set_value",{value});
+    await this.wait(()=>Number(this.state(key))===value)
+   })
+  }
+ }
+ for(const i of [0,1]){
+  $("dir"+i).onclick=()=>{
+   for(const j of [0,1]){
+    $("dir"+j).setAttribute("aria-pressed",String(i===j));
+    $("direction"+j).dataset.current=String(i===j)
+   }
+  };
+  const vol="relayVol"+i;
+  const setVolume=value=>this.run(async()=>{await this.send(vol,"set_value",{value});await this.wait(()=>Number(this.state(vol))===value)});
+  $(vol).oninput=()=>$(vol+"Val").textContent=$(vol).value+"%";
+  $(vol).onchange=()=>{const value=Number($(vol).value);$(vol).blur();setVolume(value)};
+  $("volReset"+i).onclick=()=>setVolume(-1);
+  const key="relayPulsePattern"+i;
+  $(key).onchange=()=>{
+   const option=$(key).value;
+   this.run(async()=>{await this.send(key,"select_option",{option});await this.wait(()=>this.state(key)===option)})
+  };
+  for(const field of ["Strength","Duration"]){
+   const k="relayPulse"+field+i;
+   $(k).oninput=()=>$(k+"Val").textContent=$(k).value+(field==="Strength"?"%":" мс");
+   $(k).onchange=()=>{
+    const value=Number($(k).value);
+    this.run(async()=>{await this.send(k,"set_value",{value});await this.wait(()=>Number(this.state(k))===value)})
+   }
+  }
+  $("previewAll"+i).onclick=()=>this.run(()=>this.h.callService("esphome",this.cfg.unit.base+"preview_transition",{lit:!!i}));
+  $("relayPulseTest"+i).onclick=()=>this.run(()=>this.h.callService("esphome",this.cfg.unit.base+"preview_relay_pulse",{lit:!!i}))
+ }
+ $("buzz").onclick=()=>this.run(()=>this.send("buzz","press"));
  $("zero").onclick=()=>{this.start=this.stats;this.draw()};
+ }
+ navigate(key,scroll=true){
+  const $=this.$,home=key==="home";
+  if(this.page==="studio"&&key!=="studio")this.stopPreview();
+  if(this.page==="voice"&&key!=="voice")$("localPlayer").pause();
+  const previous=this.page;
+  this.page=key;
+  $("home").hidden=!home;
+  $("pageBar").hidden=$("pageIntro").hidden=$("endNav").hidden=home;
+  $("panelAlias").hidden=true;
+  $("statusLine").hidden=true;
+  for(const [id,,,,intro] of pages){
+   $(id).hidden=key!==id;
+   if(key===id){$("pageIntro").textContent=intro;$("pageSelect").value=id}
+  }
+  if(key==="gestures"&&this.ready)this.drawSwipes(true);
+  if(key==="notices"&&this.ready)this.openNotices();
+  if(key==="studio"&&this.ready)this.preview();
+  if(home)this.updateMenu();
+  if(!this.ready)this.say("Панель недоступна. Настройки временно отключены.",true);
+  if(scroll){
+   const focus=home?this.shadowRoot.querySelector('[data-tab="'+previous+'"]'):$("homeButton");
+   focus?.focus({preventScroll:true});
+   if(this.getBoundingClientRect().top<60)this.scrollIntoView({block:"start"})
+  }
+ }
+ updateMenu(){
+  const $=this.$;
+  const badge=(id,text)=>{const el=$("badge_"+id);el.textContent=text;el.hidden=!text};
+  badge("leds",Object.keys(this.changes||{}).length?"Не применено":"");
+  badge("night",this.nightDirty?"Не сохранено":"");
+  badge("notices",this.noticeDirty?"Черновик":"");
+  if(this.ready){
+   const active=this.maps[Number(this.state("relay")==="on")][0];
+   $("info_leds").textContent="Цвет, точки и яркость · "+(active.on?Math.round(active.v/2.55)+"%":"выкл");
+
+   const count=gestures.filter(dir=>this.state(dir)==="on").length;
+   $("info_gestures").textContent=this.id("tap")?(count?"Действия и отклик · "+count+" из 5":"Все касания управляют реле"):"Действия и отклик";
+   $("info_studio").textContent="Шаблоны и пресеты · "+Math.max(0,$("library").options.length-1)+" из 16"
+  }
+  badge("studio",$("draft").dataset.dirty==="true"?"Черновик":"");
  }
  getCardSize(){return 10}
  getGridOptions(){return {columns:12,rows:"auto"}}
@@ -1348,8 +1978,17 @@ ${gestureFields()}
  if(this.ready&&!this.init){this.bank=Number(this.state("relay")==="on");this.init=true}
  this.stats=(this.state("stats")||"").split(",").map(Number);
  this.draw()}
- say(s,err=false){this.$("msg").textContent=s;this.$("msg").classList.toggle("error",err)}
- choose(set,b=this.bank){if(this.busy)return;this.sel=set;this.bank=b;this.changes={};this.draw()}
+ say(s,err=false){
+  const el=this.$("statusLine");
+  clearTimeout(this.hideStatus);
+  el.hidden=false;this.$("msg").textContent=s;el.classList.toggle("error",err);
+  if(!err&&!this.busy)this.hideStatus=setTimeout(()=>el.hidden=true,2300)
+ }
+ choose(set,b=this.bank){
+  if(this.busy)return;
+  if(Object.keys(this.changes||{}).length&&!confirm("Правки ещё не применены. Сбросить их и сменить выбор?"))return;
+  this.sel=set;this.bank=b;this.changes={};this.draw()
+ }
  get map(){return this.maps[this.bank]}
  get profile(){return this.bank?"on":"off"}
  item(i){return this.map[i+1]||{...this.map[0],v:255,on:true}}
@@ -1360,20 +1999,26 @@ ${gestureFields()}
  draw(){
  const $=this.$,lit=this.state("relay")==="on";
  $("controls").disabled=this.busy||!this.ready;$("relay").disabled=$("controls").disabled;
- $("relay").innerHTML=icon("power")+"　"+(lit?"Включён":"Выключен");$("relay").classList.toggle("active",lit);
+ $("lampState").textContent=this.ready?(lit?"Включён":"Выключен"):"Нет связи";
+ $("relay").setAttribute("aria-checked",String(this.ready&&lit));
+ $("mainControl").classList.toggle("lit",this.ready&&lit);
+ $("connection").textContent=this.ready?"На связи":"Нет связи";
+ $("connection").classList.toggle("online",this.ready);
  const stats=this.stats?.length===4;
  $("zero").disabled=!stats;
  $("counters").innerHTML=stats?["Кадры панели","Нажатия","Переключения","Отфильтровано"].map((s,i)=>'<div><small>'+s+'</small><b>'+(this.stats[i]-(this.start?.[i]<=this.stats[i]?this.start[i]:0))+'</b></div>').join(""):"Ожидаю данные";
- if(!this.ready){this.say("Нет связи с картой подсветки",true);return}
+ if(!this.ready){this.wasReady=false;this.say("Нет связи с панелью. Проверь подключение ESPHome.",true);return}
+ if(!this.wasReady)this.$("statusLine").hidden=true;
+ this.wasReady=true;
  this.changes??={};
  const sel=this.sel, n=sel.size, m=this.map;
  const edited=Object.keys(this.changes).length>0;
  const master=n?m[0]:{...m[0],...this.changes};
  const vals=all.map(i=>({...this.item(i),...(sel.has(i)?this.changes:{})}));
  const val=n?vals[[...sel][0]]:master;
- const title=!n?"Профиль":n===1?"LED "+String([...sel][0]).padStart(2,"0"):n+" LED";
+ const title=!n?"Весь контур":n===1?"Точка "+String([...sel][0]).padStart(2,"0"):"Выбрано "+n;
  $("scope").textContent=title;$("target").textContent=title;$("live").textContent=(this.bank===Number(lit)?"Активный":"Предпросмотр")+(master.on?" · "+Math.round(master.v/2.55)+"%":" · Выкл");
- $("base").style.visibility=n?"visible":"hidden";
+ $("base").hidden=!n;
  for(const k of ["off","on"]){$(k).classList.toggle("active",k===this.profile);$(k).classList.toggle("live",k===(lit?"on":"off"))}
  this.dots.forEach((b,i)=>{
  let p=vals[i];if(!m[i+1]&&!n)p={...master,v:255};
@@ -1382,15 +2027,20 @@ ${gestureFields()}
  b.style.setProperty("--led",hex(rgb));b.style.setProperty("--glow",gain?hex(rgb):"transparent");b.style.setProperty("--ink",rgb[0]*.3+rgb[1]*.6+rgb[2]*.1>143?"#07131d":"#fff");
  b.classList.toggle("active",sel.has(i));b.setAttribute("aria-pressed",sel.has(i))});
  this.parts.forEach((b,i)=>{let a=[all,...sides][i];b.classList.toggle("active",a.length===n&&a.every(k=>sel.has(k)))});
- $("selected").textContent=n?("Выбрано "+n+" из 28 · нажми ещё раз, чтобы снять"):"Выбери LED на схеме или целую сторону";
+ $("selected").textContent=n?("Выбрано "+n+" из 28 · нажми ещё раз, чтобы снять"):"Для точной настройки нажимай на точки или выбери сторону.";
  $("color").value=hex(val.rgb);$("hex").textContent=hex(val.rgb).toUpperCase();
  this.colors.forEach(b=>b.classList.toggle("active",b.title===hex(val.rgb)));
  $("level").value=Math.max(1,Math.round(val.v/2.55));$("levelVal").textContent=$("level").value+"%";
  $("enabled").checked=val.on;$("enabledText").textContent=val.on?"Вкл":"Выкл";
  const count=m.slice(1).filter(Boolean).length;
- $("explain").textContent=n?(new Set([...sel].map(i=>pack(vals[i]))).size>1?"Разные значения. Меняются только выбранные параметры.":"Яркость LED зависит от общей яркости профиля."):(count?"Общий цвет не меняет отдельные точки ("+count+" из 28). Для их перекраски нажми «Все 28».":"Цвет и яркость всего контура");
- $("inherit").hidden=!n;$("undo").disabled=this.undo?.bank!==this.bank;
- $("apply").disabled=!edited&&!n;
+ $("explain").textContent=n?(new Set([...sel].map(i=>pack(vals[i]))).size>1?"Разные значения. Меняются только выбранные параметры.":"Яркость точек зависит от общей яркости профиля."):(count?"Общий цвет не меняет отдельные точки ("+count+" из 28). Для их перекраски нажми «Все 28».":"Цвет и яркость всего контура");
+ $("inherit").hidden=edited||![...sel].some(i=>m[i+1]);
+ $("undo").hidden=edited||this.undo?.bank!==this.bank;
+ $("cancelPaint").hidden=!edited;
+ $("apply").disabled=!edited;
+ $("apply").textContent=edited?(n?"Применить к точкам":"Применить к профилю"):"Применить";
+ if(n&&!master.on)$("explain").textContent+=" Подсветка профиля выключена.";
+ for(const k of ["on","off"])$(k).setAttribute("aria-pressed",k===this.profile);
  const speed=this.state("speed"+this.bank);
  if(this.shadowRoot.activeElement!==$("speed")){$("speed").value=speed;$("speed").oninput()}
  const heap=this.state("heap")?.split(",").map(n=>Math.round(Number(n)/1024));
@@ -1398,6 +2048,7 @@ ${gestureFields()}
  const player=this.h.states[this.id("speech")],missing=!player||player.state==="unavailable";
  const talking=["playing","buffering","announcing"].includes(player?.state);
  const muted=player?.attributes.is_volume_muted;
+ $("mutePlayer").checked=!!muted;$("mutePlayer").disabled=missing;
  $("speaking").textContent=missing?"Нет связи":muted?"Без звука":talking?"Говорит":"Готов";
  const reason=missing?"Плеер недоступен":muted?"Звук плеера выключен":!this.h.states[this.voice]||this.h.states[this.voice].state==="unavailable"?"Сервис озвучки недоступен":talking?"Идёт объявление. Его можно остановить.":!$("phrase").value.trim()?"Введи текст для озвучки":"";
  $("ttsHint").textContent=reason;$("speak").disabled=!!reason;
@@ -1406,10 +2057,18 @@ ${gestureFields()}
  if(this.shadowRoot.activeElement!==$("speechVol")){$("speechVol").value=Math.round(100*(player?.attributes.volume_level??0));$("speechVol").oninput()}
  const info=this.state("clips")?.split(",").map(Number);
  for(const i of [0,1]){
+   $("previewGroup"+i).hidden=!this.h.services.esphome?.[this.cfg.unit.base+"preview_transition"];
+   $("previewAll"+i).disabled=this.busy||!this.ready;
    const selector=$("tone"+i),tone=this.h.states[this.id("tone"+i)],opts=tone?.attributes?.options??[];
    const ready=opts.length===8&&opts.includes(tone.state)&&info?.length===7;
    if(selector.options.length!==opts.length)selector.replaceChildren(...opts.map(x=>new Option(x,x)));
-   selector.disabled=$("listen"+i).disabled=!ready;
+   const vol="relayVol"+i,level=Number(this.state(vol)),shared=!(level>=0),actual=shared?Number(this.state("volume")):level;
+   $("relayVolBox"+i).hidden=!Number.isFinite(level);
+   if(this.shadowRoot.activeElement!==$(vol)||this.busy){$(vol).value=actual;$(vol).oninput()}
+   $("volSource"+i).textContent=shared?"Общая громкость":"Своя громкость";
+   $("volReset"+i).hidden=shared;
+   selector.disabled=!ready;
+   $("listen"+i).disabled=!ready||actual===0;
    if(ready){
      selector.options[7].disabled=!info[i];
      selector.value=tone.state;
@@ -1419,18 +2078,64 @@ ${gestureFields()}
    $("upload"+i).disabled=!ready||!$("file"+i).files.length;
  }
  this.refreshStudio();this.refreshExtras();
+ const nightOverride=!this.bank&&this.state("health")?.split(",")[6]==="1"&&this.state("daily")?.split(",")[6]==="1";
+ const preset=$("effect").selectedIndex>=4;
+ $("overrideHint").hidden=!nightOverride&&!preset;
+ $("overrideHint").textContent=nightOverride?"Сейчас действует ночник. Его цвет и точки меняются в разделе «День и ночь».":preset?"Цвета задаёт анимация. Выбери «Постоянный», чтобы видеть цвета профиля.":"";
  $("tempo").hidden=$("effect").selectedIndex<1;
- $("fxHint").textContent=["Рисунок без анимации","Плавное изменение яркости","Для движения задай разные цвета точек","Цвета меняются на всех включённых точках"][$("effect").selectedIndex]||"Цвета задаёт пресет из «Анимаций». Здесь регулируются яркость и скорость.";
- this.drawSwipes();
+ $("fxHint").textContent=["Рисунок без анимации","Плавное изменение яркости","Для движения задай разные цвета точек","Цвета меняются на всех включённых точках"][$("effect").selectedIndex]||"Цвета задаёт пресет из студии. Здесь регулируются яркость и скорость.";
+ for(const key of strengthKeys){
+  const power=Number(this.state(key)),scope=key.slice("strength_".length);
+  const supported=Number.isFinite(power);
+  $("powerBox_"+scope).hidden=!supported;
+  if(!supported)continue;
+  if(this.shadowRoot.activeElement!==$(key)){$(key).value=power;$(key).oninput()}
+  const note=scope==="notice"?"Для старых сценариев без своего рисунка. Меняется сразу. ":"";
+  $("powerNote_"+scope).textContent=note+(power===0?"Мотор отключён.":power<40?"При малой мощности мотор может не запуститься.":"");
+ }
+ $("relayPulseTip").textContent=this.state("tap")==="on"?"Касание отвязано от реле. Настрой его отклик в разделе «Жесты».":"При управлении из HA вибрации нет. Проверки звука и вибрации работают даже при выключенном отклике.";
+ for(const i of [0,1]){
+  const key="relayPulsePattern"+i, list=$(key), options=this.h.states[this.id(key)]?.attributes.options;
+  $("relayPulseBox"+i).hidden=!options;
+  if(!options)continue;
+  if(!list.options.length)for(const option of options)list.add(new Option(option,option));
+  list.value=this.state(key);
+  const index=list.selectedIndex, inherit=index===10;
+  $("relayPulseControls"+i).hidden=index<1||inherit;
+  $("relayPulseLength"+i).hidden=index!==1;
+  for(const field of ["Strength","Duration"]){
+   const k="relayPulse"+field+i;
+   if(this.shadowRoot.activeElement!==$(k)){$(k).value=this.state(k);$(k).oninput()}
+  }
+  const power=Number(this.state(inherit?"strength_relay":"relayPulseStrength"+i));
+  $("relayPulseHint"+i).textContent=index<0?"Нет связи с панелью":index===0?"Без вибрации":inherit?"Общая вибрация · "+power+"% · "+Number(this.state("duration"))+" мс":power===0?"При силе 0% мотор выключен":index===1?"Один импульс выбранной длительности":motorHint(index);
+  $("relayPulseTest"+i).hidden=!this.h.services.esphome?.[this.cfg.unit.base+"preview_relay_pulse"];
+  $("relayPulseTest"+i).disabled=index<1||!power||this.busy
+ }
+ $("buzz").disabled=Number(this.state("strength_relay"))===0;
+ $("legacyPower").hidden=!this.id("strength_notice");
+ if(!$("gestures").hidden)this.drawSwipes();
  for(const k of ["audio","motor","remote"])$(k).checked=this.state(k)==="on";
  for(const k of ["volume","duration"])if(this.shadowRoot.activeElement!==$(k)){ $(k).value=this.state(k);$(k).oninput() }
- if(!this.busy)this.say(edited?"Есть изменения · нажми «Применить»":"Связь с выключателем установлена");
+ this.updateMenu();
  }
- async run(fn){
- if(this.busy)return;this.busy=true;this.onBusy();this.say("Отправляю…");this.draw();
- let error;
- try{await fn()}catch(e){error=e.message||String(e);const $=this.$;if(!this.$("device").hidden)this.$("copyHint").textContent=error;if(!$("notices").hidden)$("noticeHint").textContent=error;if(!$("feedback").hidden)$("soundHint").textContent=error;if(!$("leds").hidden&&$("nightMenu").open)$("nightHint").textContent=error;if(!this.$("studio").hidden){this.$("sceneStatus").textContent=error;this.$("bookMsg").textContent=error}for(const i of [0,1])this.$("progress"+i).textContent=""}
- this.busy=false;this.onBusy();this.draw();this.say(error||"Готово",!!error)
+ async run(fn,quiet=false){
+  if(this.busy)return;
+  this.busy=true;
+  const origin=this.page;
+  this.onBusy();
+  if(!quiet)this.say("Отправляю…");
+  this.draw();
+  const error=await Promise.resolve().then(fn).then(()=>null,e=>e?.message||String(e));
+  this.busy=false;
+  this.onBusy();
+  this.draw();
+  if(error){
+   const status={device:"copyHint",notices:"noticeHint",voice:"soundHint",night:"nightHint",studio:"sceneStatus"}[origin];
+   if(status)this.$(status).textContent=error;
+   for(const i of [0,1])this.$("progress"+i).textContent=""
+  }
+  if(error||!quiet)this.say(error||"Готово",!!error)
  }
  send(k,action,data={}){const entity_id=this.id(k);return this.h.callService(entity_id.split(".")[0],action,{entity_id,...data})}
  async wait(test){
@@ -1453,7 +2158,8 @@ ${gestureFields()}
      const ack=this.state("clips")?.split(",").map(Number);
      if(ack?.[2]!==token)return false;
      if(ack[3]===-1)throw Error("Выключатель отклонил запись");
-     return ack[3]===pos && (pos+1536<bytes.length || ack[i]===bytes.length);
+     const stored=i<2?ack[i]:Number(this.state("gestureClips")?.split(",")[i-2]);
+     return ack[3]===pos && (pos+1536<bytes.length || stored===bytes.length);
    })
  }
  }
@@ -1480,7 +2186,7 @@ ${gestureFields()}
  this.$("file"+i).value="";
  const opts=this.h.states[this.id("tone"+i)].attributes.options;
  if(file)await this.chooseTone(i,opts[7]);
- else if(this.state("tone"+i)===opts[7])await this.chooseTone(i,opts[i?3:1]);
+ else if(this.state("tone"+i)===opts[7])await this.chooseTone(i,opts[i>=2?i-2:i?3:1]);
  progress.textContent=file?"Файл сохранён и выбран":"Файл удалён";
  }
  async apply(){
@@ -1503,7 +2209,31 @@ ${gestureFields()}
  }
 }
 const unitTag="tx-ultimate-unit-v17";
-const keysByName={"Вибрация · касание":"haptic_tap","Вибрация · двойное касание":"haptic_double_tap","Вибрация · удержание":"haptic_hold","Вибрация · влево":"haptic_left","Вибрация · вправо":"haptic_right","Двойное касание":"double_tap","Удержание":"hold","Дополнительные жесты":"extraEvent","Интервал двойного касания":"doubleWindow","Порог удержания":"holdDuration","Касание без реле":"tap","Касание панели":"tapEvent","Свайп влево":"left","Свайп вправо":"right","Свайп панели":"swipeEvent","TX Daily": "daily", "TX Health": "health", "TX Audio Reply": "audioReply", "Профиль для настройки зон": "editBank", "Зона подсветки": "editZone", "TX Tone Off": "tone0", "TX Tone On": "tone1", "TX Studio C": "dirC", "TX Studio D": "dirD", "TX Speech": "speech", "TX Heap": "heap", "TX Transition Off": "transition0", "TX Hold Off": "hold0", "TX Fade Off": "fade0", "TX Intensity Off": "intensity0", "TX Test Transition Off": "test_transition0", "TX Transition On": "transition1", "TX Hold On": "hold1", "TX Fade On": "fade1", "TX Intensity On": "intensity1", "TX Test Transition On": "test_transition1", "TX Studio A": "dirA", "TX Studio B": "dirB", "TX Studio Reply": "reply", "TX Speed Off": "speed0", "TX Speed On": "speed1", "TX Clip Info": "clips", "TX Preview Off": "preview0", "TX Preview On": "preview1", "Свет": "relay", "Подсветка при выключенном свете": "off", "Подсветка при включённом свете": "on", "TX Map Off": "map0", "TX Map On": "map1", "TX Touch Stats": "stats", "Эффект при выключенном свете": "fx0", "Эффект при включённом свете": "fx1", "Звук касания": "audio", "Звук при управлении из HA": "remote", "Вибрация при касании": "motor", "Громкость сигнала": "volume", "Длительность вибрации": "duration", "Проверить звук": "beep", "Проверить вибрацию": "buzz"};
+const keysByName={"TX Notice Audio":"noticeAudio","TX Night LEDs":"nightLeds","TX Gesture Clips":"gestureClips","Звук жеста · касание":"gestureSound2","Сигнал жеста · касание":"tone2","Громкость жеста · касание":"gestureLevel2","Звук жеста · влево":"gestureSound3","Сигнал жеста · влево":"tone3","Громкость жеста · влево":"gestureLevel3","Звук жеста · вправо":"gestureSound4","Сигнал жеста · вправо":"tone4","Громкость жеста · вправо":"gestureLevel4","Звук жеста · двойное касание":"gestureSound5","Сигнал жеста · двойное касание":"tone5","Громкость жеста · двойное касание":"gestureLevel5","Звук жеста · удержание":"gestureSound6","Сигнал жеста · удержание":"tone6","Громкость жеста · удержание":"gestureLevel6","Вибрация · касание":"haptic_tap","Вибрация · двойное касание":"haptic_double_tap","Вибрация · удержание":"haptic_hold","Вибрация · влево":"haptic_left","Вибрация · вправо":"haptic_right","Двойное касание":"double_tap","Удержание":"hold","Дополнительные жесты":"extraEvent","Интервал двойного касания":"doubleWindow","Порог удержания":"holdDuration","Касание без реле":"tap","Касание панели":"tapEvent","Свайп влево":"left","Свайп вправо":"right","Свайп панели":"swipeEvent","TX Daily": "daily", "TX Health": "health", "TX Audio Reply": "audioReply", "Профиль для настройки зон": "editBank", "Зона подсветки": "editZone", "TX Tone Off": "tone0", "TX Tone On": "tone1", "TX Studio C": "dirC", "TX Studio D": "dirD", "TX Speech": "speech", "TX Heap": "heap", "TX Transition Off": "transition0", "TX Hold Off": "hold0", "TX Fade Off": "fade0", "TX Intensity Off": "intensity0", "TX Test Transition Off": "test_transition0", "TX Transition On": "transition1", "TX Hold On": "hold1", "TX Fade On": "fade1", "TX Intensity On": "intensity1", "TX Test Transition On": "test_transition1", "TX Studio A": "dirA", "TX Studio B": "dirB", "TX Studio Reply": "reply", "TX Speed Off": "speed0", "TX Speed On": "speed1", "TX Clip Info": "clips", "TX Preview Off": "preview0", "TX Preview On": "preview1", "Свет": "relay", "Подсветка при выключенном свете": "off", "Подсветка при включённом свете": "on", "TX Map Off": "map0", "TX Map On": "map1", "TX Touch Stats": "stats", "Эффект при выключенном свете": "fx0", "Эффект при включённом свете": "fx1", "Звук касания": "audio", "Звук при управлении из HA": "remote", "Вибрация при касании": "motor", "Громкость сигнала": "volume", "Длительность вибрации": "duration", "Проверить звук": "beep", "Проверить вибрацию": "buzz"};
+for(const key of strengthKeys){
+ const suffix=key.slice("strength_".length).replace("double_tap","double");
+ ids[key]="number.tx_vibration_"+suffix;
+ keysByName["TX Vibration "+suffix[0].toUpperCase()+suffix.slice(1)]=key
+}
+for(const i of [0,1])for(const field of ["Pattern","Strength","Duration"]){
+ const k="relayPulse"+field+i;
+ ids[k]=(field==="Pattern"?"select":"number")+".tx_relay_"+(i?"on":"off")+"_"+field.toLowerCase();
+ keysByName["TX Relay "+(i?"On":"Off")+" "+field]=k
+}
+for(const i of [0,1]){
+ ids["relayVol"+i]="number.tx_relay_"+(i?"on":"off")+"_volume";
+ keysByName["TX Relay "+(i?"On":"Off")+" Volume"]="relayVol"+i
+}
+const gestureAnimationKeys=new Set();
+for(const [dir,i] of Object.entries(gestureSlots)){
+ const label=dir==="double_tap"?"Double":dir[0].toUpperCase()+dir.slice(1);
+ for(const field of ["Transition","Hold","Fade","Intensity"]){
+   const k=field.toLowerCase()+i;
+   keysByName["TX Gesture "+label+" "+field]=k;
+   ids[k]=(field==="Transition"?"select":"number")+".tx_gesture_"+label.toLowerCase()+"_"+field.toLowerCase();
+   gestureAnimationKeys.add(k)
+ }
+}
 function inventory(entries,devices,services,areas){
  const nodes=new Map();
  for(const e of entries){
@@ -1529,7 +2259,7 @@ function inventory(entries,devices,services,areas){
   const suffix="_"+n.short+"_tx_scene";
   const match=Object.keys(services.esphome||{}).filter(k=>k.endsWith(suffix));
   if(match.length===1)n.base=match[0].slice(0,-5);
-  n.complete=Object.keys(ids).every(k=>k.startsWith("haptic_")||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
+  n.complete=Object.keys(ids).every(k=>k.startsWith("relayVol")||k.startsWith("relayPulse")||k==="noticeAudio"||k.startsWith("strength_")||k==="nightLeds"||gestureAnimationKeys.has(k)||k.startsWith("haptic_")||k.startsWith("gesture")||/^tone[2-6]$/.test(k)||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
   n.actions=n.base&&["scene","clip","paint","daily","notice","read_clip"].every(k=>services.esphome[n.base+k]);
   list.push(n)
  }
@@ -1609,7 +2339,7 @@ class TxFleet extends HTMLElement{
   if(!n){this.unavailable(this.units.length?"Выбери доступный выключатель":"Совместимые выключатели пока не найдены");return}
   this.selected=mac;sessionStorage.setItem(this.storageKey,mac);
   if(n.error){this.unavailable(n.error);return}
-  const old=this.panel,tab=old?.shadowRoot.querySelector("nav .active")?.dataset.tab;
+  const old=this.panel,tab=old?.page;
   let p=this.cache.get(mac);
   const signature=JSON.stringify([n.base,n.key,this.cfg.voice,Object.entries(n.entities).sort()]);
   if(!p||p.signature!==signature){
@@ -1637,16 +2367,16 @@ class TxFleet extends HTMLElement{
   }
   p.cfg.unit=n;
   p.hass=this.h;this.controls();
-  if(tab&&old!==p&&p.ready&&p.shadowRoot.querySelector("nav .active")?.dataset.tab!==tab)p.shadowRoot.querySelector('[data-tab="'+tab+'"]').click();
+  if(tab&&old!==p&&p.ready&&p.page!==tab)p.navigate(tab,false);
   if(!p.$("studio").hidden)p.preview()
  }
  controls(){
   const p=this.panel;if(!p)return;
   const n=p.cfg.unit,el=p.$("unitPicker");this.options(el);
   p.cfg.label=this.name(n);
-  p.$("panelId").textContent="TX ULTIMATE · "+n.short.toUpperCase();
+  p.$("panelId").textContent="SONOFF TX Ultimate · "+n.short.toUpperCase();
   for(const k of ["unitPicker","scanPanels","editPanel","aliasSave"])p.$(k).disabled=!!p.busy;
-  if(!p.ready)p.$("relay").textContent="Нет связи"
+
  }
 }
 customElements.define(unitTag,TxCard);
@@ -1654,6 +2384,4 @@ customElements.define(tag,TxFleet);
 
 (window.customCards??=[]).push({type:tag,name:"Sonoff TX Ultimate",description:"Выбор выключателя, подсветка, звук и уведомления · v"+cardVersion,preview:false});
 })();
-
-
 
