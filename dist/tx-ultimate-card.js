@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 BrainDeLook
 (()=>{
-const cardVersion="17.4.1";
+const cardVersion="17.4.2";
 const tag="tx-ultimate-card";
 if(customElements.get(tag))return;
 const abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -109,7 +109,10 @@ ${slider("hold"+i,"Длительность",100,15000,100)}
 ${slider("fade"+i,"Плавный возврат",0,5000,50)}
 ${i<2?`<div id="leadBox${i}" hidden>
 ${slider("lead"+i,"Начать до конца анимации",0,5000,10)}
-<p class="hint" id="leadHint${i}"></p></div>`:""}
+<p class="hint" id="leadHint${i}"></p></div>
+<div id="stopBox${i}" hidden>
+<label class="line">Остановить на последнем кадре<input type="checkbox" id="stopLast${i}"></label>
+<p class="hint">Если включено, последний кадр плавно уступит место подсветке профиля. Если выключено, анимация продолжит движение во время возврата.</p></div>`:""}
 <div class="track"><span id="blend${i}"></span></div>
 ${slider("intensity"+i,"Яркость эффекта",1,100,1)}</div>
 <button type="button" class="outline wide" id="test_transition${i}">Проверить только подсветку</button>
@@ -750,7 +753,9 @@ function studio(card,add){
  function timing(i,dragging=false){
    const hold=Number($("hold"+i).value),fade=$("transition"+i).value===profileFade?0:Number($("fade"+i).value);
    $("hold"+i+"Val").textContent=seconds(hold);
-   $("fade"+i+"Val").textContent=fade?seconds(fade):"Сразу";
+   const softEnd=!fade && $("transition"+i).value!==profileFade && !!card.id("stopLast0");
+   const returnMs=softEnd?120:fade;
+   $("fade"+i+"Val").textContent=softEnd?"Авто · 120 мс":fade?seconds(fade):"Сразу";
    $("intensity"+i+"Val").textContent=$("intensity"+i).value+"%";
    let lead=0;
    if(i<2){
@@ -763,15 +768,20 @@ function studio(card,add){
        if(!dragging&&card.shadowRoot.activeElement!==range&&Number.isFinite(requested))range.value=requested;
        lead=Number(range.value);
        $(key+"Val").textContent=lead+" мс";
-       $("leadHint"+i).textContent=!fade?"Увеличь плавный возврат, чтобы подсветка начала проявляться раньше.":(lead?"Основная подсветка начнёт проявляться через "+seconds(hold-lead)+" от старта.":"Подсветка появится после анимации.")+" Весь переход — "+seconds(hold+fade-lead)+"."+(requested>limit?" Опережение ограничено длительностью анимации и возврата.":"")
+       $("leadHint"+i).textContent=!fade?(softEnd?"После анимации яркость плавно изменится за 120 мс. Для опережения увеличь время возврата.":"Увеличь плавный возврат, чтобы подсветка начала проявляться раньше."):(lead?"Основная подсветка начнёт проявляться через "+seconds(hold-lead)+" от старта.":"Подсветка появится после анимации.")+" Весь переход — "+seconds(hold+returnMs-lead)+"."+(requested>limit?" Опережение ограничено длительностью анимации и возврата.":"")
      }
    }
-   $("total"+i).textContent=$("timing"+i).disabled?"Выкл":seconds(hold+fade-lead);
-   $("blend"+i).style.width=(100*fade/(hold+fade-lead))+"%"
+   $("total"+i).textContent=$("timing"+i).disabled?"Выкл":seconds(hold+returnMs-lead);
+   $("blend"+i).style.width=(100*returnMs/(hold+returnMs-lead))+"%"
  }
  for(const i of transitionSlots){
    const k="transition"+i;
    if(i<2){
+     const stop="stopLast"+i;
+     $(stop).onchange=()=>{
+       const enabled=$(stop).checked;
+       card.run(async()=>{await card.send(stop,enabled?"turn_on":"turn_off");await card.wait(()=>card.state(stop)===(enabled?"on":"off"))})
+     };
      const key="lead"+i,range=$(key);
      range.oninput=()=>timing(i,true);
      range.onchange=()=>{
@@ -994,6 +1004,12 @@ function studio(card,add){
        if(card.shadowRoot.activeElement!==$(k))$(k).value=card.state(k)
      }
      $("timing"+i).hidden=$("timing"+i).disabled;
+     if(i<2){
+       const stop="stopLast"+i;
+       $("stopBox"+i).hidden=!card.id(stop);
+       $(stop).checked=card.state(stop)==="on";
+       $(stop).disabled=!["on","off"].includes(card.state(stop))
+     }
      timing(i)
    }
    for(const [id,b] of [["assign0",0],["assign1",1],["effect",card.bank]]){
@@ -1375,6 +1391,7 @@ function extras(card){
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const clipSizes=()=>state("clips").split(",").slice(0,2).map(Number);
  function validate(b){
+  if(b.transitionStops!==undefined&&(!Array.isArray(b.transitionStops)||b.transitionStops.length!==2||!b.transitionStops.every((v,i)=>card.id("stopLast"+i)&&["on","off"].includes(v))))fail("Проверь остановку переходов и версию прошивки");
   if(b.transitionLeads!==undefined&&(!Array.isArray(b.transitionLeads)||b.transitionLeads.length!==2||!b.transitionLeads.every((v,i)=>card.id("lead"+i)&&validInt(v,0,5000)&&v%10===0)))fail("Проверь опережение переходов и версию прошивки");
   if(b.relayVolumes!==undefined&&(!Array.isArray(b.relayVolumes)||b.relayVolumes.length!==2||!b.relayVolumes.every((v,i)=>card.id("relayVol"+i)&&validInt(v,-1,100))))fail("Проверь громкость переходов и версию прошивки");
   if(b.relayPulses!==undefined&&(!Array.isArray(b.relayPulses)||b.relayPulses.length!==2||!b.relayPulses.every((v,i)=>card.h.states[card.id("relayPulsePattern"+i)]?.attributes.options.includes(v?.pattern)&&validInt(v.strength,0,100)&&validInt(v.duration,10,120)&&v.duration%5===0)))fail("Проверь вибрацию переходов и версию прошивки");
@@ -1427,6 +1444,7 @@ function extras(card){
   hint("Сохраняю библиотеку HA…");await refreshSounds();
   for(const id of tracks)media.push({id,data:binary(new Uint8Array(await (await fileOf(id)).arrayBuffer()))});
   const data={format:format,date:new Date().toISOString(),settings,maps,daily,speech,scenes,clips,book:await readUser(bookKey),notices:await readUser(scriptsKey),media};
+  if([0,1].every(i=>card.id("stopLast"+i)))data.transitionStops=[0,1].map(i=>state("stopLast"+i));
   if(card.id("lead0"))data.transitionLeads=[0,1].map(i=>Number(state("lead"+i)));
   if(card.id("relayVol0"))data.relayVolumes=[0,1].map(i=>Number(state("relayVol"+i)));
   if(card.id("relayPulsePattern0"))data.relayPulses=[0,1].map(i=>({pattern:state("relayPulsePattern"+i),strength:Number(state("relayPulseStrength"+i)),duration:Number(state("relayPulseDuration"+i))}));
@@ -1472,6 +1490,7 @@ function extras(card){
    if(state("map"+i).slice(9)!==map.slice(9))await svc("paint",{profile:i,pixels:map.slice(9)});
   }
   hint("Применяю параметры…");
+  if(b.transitionStops)for(const [i,v] of b.transitionStops.entries())if(state("stopLast"+i)!==v)await card.send("stopLast"+i,"turn_"+v);
   if(b.transitionLeads)for(const [i,value] of b.transitionLeads.entries())if(Number(state("lead"+i))!==value)await card.send("lead"+i,"set_value",{value});
   if(b.relayVolumes)for(const [i,value] of b.relayVolumes.entries())if(Number(state("relayVol"+i))!==value)await card.send("relayVol"+i,"set_value",{value});
   if(b.relayPulses)for(const [i,v] of b.relayPulses.entries()){
@@ -1503,6 +1522,7 @@ function extras(card){
   if(b.notices.length)await saveUser(scriptsKey,[...merged.values()]);
   await new Promise(r=>setTimeout(r,700));
   const verify=await collect();
+  if(b.transitionStops&&b.transitionStops.some((v,i)=>v!==verify.transitionStops[i]))fail("Не совпала остановка переходов");
   if(b.transitionLeads&&b.transitionLeads.some((v,i)=>v!==verify.transitionLeads[i]))fail("Не совпало опережение переходов");
   if(b.relayVolumes&&b.relayVolumes.some((v,i)=>v!==verify.relayVolumes[i]))fail("Не совпала громкость переходов");
   if(b.relayPulses&&b.relayPulses.some((v,i)=>["pattern","strength","duration"].some(k=>v[k]!==verify.relayPulses[i][k])))fail("Не совпала вибрация переходов");
@@ -2372,6 +2392,8 @@ for(const i of [0,1])for(const field of ["Pattern","Strength","Duration"]){
  keysByName["TX Relay "+(i?"On":"Off")+" "+field]=k
 }
 for(const i of [0,1]){
+ ids["stopLast"+i]="switch.tx_stop_last_"+(i?"on":"off");
+ keysByName["TX Stop Last "+(i?"On":"Off")]="stopLast"+i;
  ids["lead"+i]="number.tx_lead_"+(i?"on":"off");
  keysByName["TX Lead "+(i?"On":"Off")]="lead"+i;
  ids["relayVol"+i]="number.tx_relay_"+(i?"on":"off")+"_volume";
@@ -2412,7 +2434,7 @@ function inventory(entries,devices,services,areas){
   const suffix="_"+n.short+"_tx_scene";
   const match=Object.keys(services.esphome||{}).filter(k=>k.endsWith(suffix));
   if(match.length===1)n.base=match[0].slice(0,-5);
-  n.complete=Object.keys(ids).every(k=>k.startsWith("lead")||k.startsWith("relayVol")||k.startsWith("relayPulse")||k==="noticeAudio"||k.startsWith("strength_")||k==="nightLeds"||gestureAnimationKeys.has(k)||k.startsWith("haptic_")||k.startsWith("gesture")||/^tone[2-6]$/.test(k)||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
+  n.complete=Object.keys(ids).every(k=>k.startsWith("stopLast")||k.startsWith("lead")||k.startsWith("relayVol")||k.startsWith("relayPulse")||k==="noticeAudio"||k.startsWith("strength_")||k==="nightLeds"||gestureAnimationKeys.has(k)||k.startsWith("haptic_")||k.startsWith("gesture")||/^tone[2-6]$/.test(k)||[...gestures,"tapEvent","swipeEvent","extraEvent","doubleWindow","holdDuration"].includes(k)||n.entities[k]);
   n.actions=n.base&&["scene","clip","paint","daily","notice","read_clip"].every(k=>services.esphome[n.base+k]);
   list.push(n)
  }
